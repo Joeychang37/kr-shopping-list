@@ -78,7 +78,11 @@
         <p class="text-xs text-slate-300 mt-0.5 truncate">Olive Young · Daiso · 藥局 · 聖水店 · 首爾貓用品店</p>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btnOpenAdd" type="button" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-lime-500 hover:bg-lime-400 text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          <span>新增</span>
+        </button>
         <button id="btnOpenConverter" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-100 transition">
           <svg class="w-4 h-4 text-lime-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           <span class="hidden sm:inline">匯率換算</span>
@@ -86,7 +90,7 @@
         </button>
         <button id="btnOpenGuide" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-100 transition">
           <svg class="w-4 h-4 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-          <span>提醒與備註</span>
+          <span class="hidden xs:inline sm:inline">備註</span>
         </button>
       </div>
     </div>
@@ -365,6 +369,192 @@
             <a href="https://www.kpanews.co.kr/news/articleView.html?idxno=267120" target="_blank" rel="noopener noreferrer" class="text-teal-700 hover:underline font-medium">大韓藥師會藥價參考 ↗</a>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Custom Product or Store Modal -->
+  <div id="addItemModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
+    <div class="bg-white w-full sm:max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/80">
+        <h2 id="addModalTitle" class="text-base font-bold text-slate-900">自行新增商品／店舖</h2>
+        <button type="button" data-close-modal="addItemModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition" aria-label="關閉">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div id="addModeSwitchWrap" class="px-5 pt-3.5 pb-1">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100">
+          <button type="button" id="btnAddModeProduct" class="py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-slate-900 shadow-sm">🛍️ 新增商品</button>
+          <button type="button" id="btnAddModeStore" class="py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-500 hover:text-slate-900">🏪 新增店舖</button>
+        </div>
+      </div>
+
+      <!-- Form Body -->
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <!-- Product Form -->
+        <form id="customProductForm" class="space-y-3.5">
+          <input type="hidden" id="cpEditId" value="" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">商店分類</label>
+              <select id="cpStore" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30">
+                <option value="oliveyoung">Olive Young</option>
+                <option value="daiso">Daiso</option>
+                <option value="pharmacy">藥局 약국</option>
+                <option value="popup">IG 快閃</option>
+                <option value="other">其他商店</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">商品標籤</label>
+              <select id="cpTag" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30">
+                <option value="自訂">自訂</option>
+                <option value="保濕／補水">保濕／補水</option>
+                <option value="淡黑眼圈／眼周">淡黑眼圈／眼周</option>
+                <option value="旅行／日常">旅行／日常</option>
+                <option value="一般藥">一般藥</option>
+                <option value="快閃贈品">快閃贈品</option>
+                <option value="原本清單">原本清單</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">中文名稱 <span class="text-rose-500">*</span></label>
+            <input id="cpZh" type="text" required placeholder="例如：Torriden 護唇精華 11ml" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">韓文名稱（選填，用於「給店員睇」大字卡）</label>
+            <input id="cpKo" type="text" placeholder="例如：토리든 솔리드인 립 에센스" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">價錢（韓元 KRW，選填）</label>
+              <input id="cpPrice" type="number" min="0" step="100" placeholder="例如：12000" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
+              <div id="cpPriceMopHint" class="text-[11px] text-lime-700 font-semibold mt-1">留空顯示「到店確認」</div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">規格／容量（選填）</label>
+              <input id="cpSpec" type="text" placeholder="例如：50ml／2 入組" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">功用／點解想買</label>
+            <textarea id="cpEffect" rows="2" placeholder="例如：保濕修護嘴唇、唔笠，適合乾燥天氣" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">備註／來源（選填）</label>
+            <input id="cpNote" type="text" placeholder="例如：IG 推薦／幫朋友代購" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
+          </div>
+
+          <!-- Photo Upload / URL -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-700">商品相片（選填）</label>
+              <button type="button" id="cpClearImg" class="hidden text-[11px] text-rose-600 hover:underline font-semibold">清除相片</button>
+            </div>
+            <div class="flex items-center gap-3">
+              <div id="cpImgPreviewBox" class="w-16 h-16 rounded-xl border border-slate-200 bg-white overflow-hidden flex items-center justify-center shrink-0 text-[10px] text-slate-400">無相片</div>
+              <div class="flex-1 space-y-1.5 min-w-0">
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer transition">
+                  <span>📷 上傳手機／電腦相片</span>
+                  <input id="cpImgFile" type="file" accept="image/*" class="hidden" />
+                </label>
+                <input id="cpImgUrl" type="url" placeholder="或貼上圖片網址 https://..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="button" data-close-modal="addItemModal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">取消</button>
+            <button type="submit" id="cpSubmitBtn" class="px-5 py-2 rounded-xl bg-lime-600 hover:bg-lime-700 text-white text-sm font-bold shadow-sm transition">加入購物清單</button>
+          </div>
+        </form>
+
+        <!-- Store Form -->
+        <form id="customStoreForm" class="hidden space-y-3.5">
+          <input type="hidden" id="csEditId" value="" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">店舖分頁</label>
+              <select id="csCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30">
+                <option value="seongsu">聖水店舖</option>
+                <option value="cats">首爾貓用品店</option>
+                <option value="otherStores">其他店舖（弘大／明洞等）</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">地區／商圈</label>
+              <input id="csArea" type="text" placeholder="例如：弘大／聖水洞／明洞" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">店名（中文／英文） <span class="text-rose-500">*</span></label>
+            <input id="csZh" type="text" required placeholder="例如：Tamburins 聖水旗艦店" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">韓文店名（選填，用於「給司機睇」及地圖搜尋）</label>
+            <input id="csKo" type="text" placeholder="例如：탬버린즈 성수 플래그십스토어" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">地址（韓文或中文）</label>
+            <input id="csAddress" type="text" placeholder="例如：서울 성동구 연무장5길 8" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">營業時間（選填）</label>
+              <input id="csHours" type="text" placeholder="例如：11:00–21:00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">電話（選填）</label>
+              <input id="csPhone" type="text" placeholder="例如：02-1234-5678" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">🛍️ 喺呢間店鋪買咩？（每行一項，後面可空一格填韓元價錢）</label>
+            <textarea id="csBuyItems" rows="3" placeholder="例如：&#10;蛋形護手霜 32000&#10;Chamo 香膏 46000&#10;試聞新香味" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-sky-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30"></textarea>
+            <p class="text-[11px] text-slate-500 mt-1">加入之後可以直接喺店舖卡逐項打勾「已買」或者再加新想買項目。</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">店舖簡介／備註（選填）</label>
+            <input id="csType" type="text" placeholder="例如：香氛旗艦店，打卡位超靚" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+          </div>
+
+          <!-- Store Photo Upload / URL -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-700">店舖相片（選填）</label>
+              <button type="button" id="csClearImg" class="hidden text-[11px] text-rose-600 hover:underline font-semibold">清除相片</button>
+            </div>
+            <div class="flex items-center gap-3">
+              <div id="csImgPreviewBox" class="w-20 h-14 rounded-xl border border-slate-200 bg-white overflow-hidden flex items-center justify-center shrink-0 text-[10px] text-slate-400">無相片</div>
+              <div class="flex-1 space-y-1.5 min-w-0">
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer transition">
+                  <span>📷 上傳店舖相片</span>
+                  <input id="csImgFile" type="file" accept="image/*" class="hidden" />
+                </label>
+                <input id="csImgUrl" type="url" placeholder="或貼上圖片網址 https://..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="button" data-close-modal="addItemModal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">取消</button>
+            <button type="submit" id="csSubmitBtn" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition">加入店舖清單</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -1521,16 +1711,18 @@
     ];
 
     const STORE_META = {
-      all: { label: "全部商品", count: PRODUCTS.length, color: "bg-white text-slate-900" },
-      oliveyoung: { label: "Olive Young", count: PRODUCTS.filter(p => p.store === "oliveyoung").length, color: "bg-lime-500 text-slate-950" },
-      daiso: { label: "Daiso", count: PRODUCTS.filter(p => p.store === "daiso").length, color: "bg-red-500 text-white" },
-      pharmacy: { label: "藥局 약국", count: PRODUCTS.filter(p => p.store === "pharmacy").length, color: "bg-teal-500 text-white" },
-      popup: { label: "IG 快閃", count: PRODUCTS.filter(p => p.store === "popup").length, color: "bg-fuchsia-500 text-white" },
-      seongsu: { label: "聖水店舖", count: SEONGSU_STORES.length, color: "bg-sky-500 text-white" },
-      cats: { label: "首爾貓用品店", count: CAT_STORES.length, color: "bg-amber-500 text-slate-950" }
+      all: { label: "全部商品", color: "bg-white text-slate-900" },
+      oliveyoung: { label: "Olive Young", color: "bg-lime-500 text-slate-950" },
+      daiso: { label: "Daiso", color: "bg-red-500 text-white" },
+      pharmacy: { label: "藥局 약국", color: "bg-teal-500 text-white" },
+      popup: { label: "IG 快閃", color: "bg-fuchsia-500 text-white" },
+      other: { label: "其他商店", color: "bg-violet-500 text-white" },
+      seongsu: { label: "聖水店舖", color: "bg-sky-500 text-white" },
+      cats: { label: "首爾貓用品店", color: "bg-amber-500 text-slate-950" },
+      otherStores: { label: "其他店舖", color: "bg-indigo-500 text-white" }
     };
 
-    const SUBTAGS = ["全部", "原本清單", "保濕／補水", "淡黑眼圈／眼周", "旅行／日常", "一般藥", "快閃贈品"];
+    const SUBTAGS = ["全部", "自訂", "原本清單", "保濕／補水", "淡黑眼圈／眼周", "旅行／日常", "一般藥", "快閃贈品"];
 
     // App State
     let state = {
@@ -1545,15 +1737,83 @@
       qty: {},
       starred: {},
       deleted: {},
-      visitedCats: {}
+      visitedCats: {},
+      customProducts: [],
+      customStores: [],
+      deletedStores: {},
+      storeBuyList: {}
     };
 
+    function getAllProducts() {
+      return [...state.customProducts, ...PRODUCTS];
+    }
+
     function getActiveProducts() {
-      return PRODUCTS.filter(p => !state.deleted[p.id]);
+      return getAllProducts().filter(p => !state.deleted[p.id]);
     }
 
     function getDeletedProducts() {
-      return PRODUCTS.filter(p => !!state.deleted[p.id]);
+      return getAllProducts().filter(p => !!state.deleted[p.id]);
+    }
+
+    function getAllStores() {
+      return [...state.customStores, ...SEONGSU_STORES, ...CAT_STORES];
+    }
+
+    function getStoresByTab(tabKey) {
+      const custom = state.customStores.filter(s => s.category === tabKey && !state.deletedStores[s.id]);
+      if (tabKey === "seongsu") {
+        return [...custom, ...SEONGSU_STORES.filter(s => !state.deletedStores[s.id])];
+      }
+      if (tabKey === "cats") {
+        return [...custom, ...CAT_STORES.filter(s => !state.deletedStores[s.id])];
+      }
+      return custom;
+    }
+
+    function getStoreBuyItems(storeId) {
+      const list = state.storeBuyList[storeId];
+      return Array.isArray(list) ? list : [];
+    }
+
+    function parseBuyLine(line) {
+      const trimmed = line.trim();
+      if (!trimmed) return null;
+      const m = trimmed.match(/^(.*?)\s+(\d{2,7})\s*(?:원|krw)?$/i);
+      if (m && m[1].trim()) {
+        return {
+          id: "sb-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
+          text: m[1].trim(),
+          priceKrw: parseInt(m[2], 10) || 0,
+          bought: false
+        };
+      }
+      return {
+        id: "sb-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
+        text: trimmed,
+        priceKrw: 0,
+        bought: false
+      };
+    }
+
+    function getStoreBuyTotals() {
+      let totalCount = 0;
+      let boughtCount = 0;
+      let boughtKrw = 0;
+      let allKrw = 0;
+      Object.entries(state.storeBuyList).forEach(([storeId, items]) => {
+        if (state.deletedStores[storeId] || !Array.isArray(items)) return;
+        items.forEach(it => {
+          totalCount += 1;
+          const p = Number(it.priceKrw) > 0 ? Number(it.priceKrw) : 0;
+          allKrw += p;
+          if (it.bought) {
+            boughtCount += 1;
+            boughtKrw += p;
+          }
+        });
+      });
+      return { totalCount, boughtCount, boughtKrw, allKrw };
     }
 
     function loadState() {
@@ -1569,6 +1829,10 @@
           if (parsed.starred && typeof parsed.starred === "object") state.starred = parsed.starred;
           if (parsed.deleted && typeof parsed.deleted === "object") state.deleted = parsed.deleted;
           if (parsed.visitedCats && typeof parsed.visitedCats === "object") state.visitedCats = parsed.visitedCats;
+          if (Array.isArray(parsed.customProducts)) state.customProducts = parsed.customProducts;
+          if (Array.isArray(parsed.customStores)) state.customStores = parsed.customStores;
+          if (parsed.deletedStores && typeof parsed.deletedStores === "object") state.deletedStores = parsed.deletedStores;
+          if (parsed.storeBuyList && typeof parsed.storeBuyList === "object") state.storeBuyList = parsed.storeBuyList;
         }
       } catch (e) {
         // Ignore storage error in restricted sandbox
@@ -1584,10 +1848,14 @@
           qty: state.qty,
           starred: state.starred,
           deleted: state.deleted,
-          visitedCats: state.visitedCats
+          visitedCats: state.visitedCats,
+          customProducts: state.customProducts,
+          customStores: state.customStores,
+          deletedStores: state.deletedStores,
+          storeBuyList: state.storeBuyList
         }));
       } catch (e) {
-        // Ignore storage error
+        showToast("儲存空間不足，請試下減少或移除較大相片");
       }
     }
 
@@ -1595,7 +1863,7 @@
       if (state.useLatestPrice && typeof p.latestPriceKrw === "number") {
         return p.latestPriceKrw;
       }
-      return p.priceKrw;
+      return p.priceKrw || 0;
     }
 
     function formatKrw(num) {
@@ -1683,12 +1951,16 @@
       if (store === "popup") {
         return '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200">IG 快閃</span>';
       }
+      if (store === "other") {
+        return '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-100 text-violet-800 border border-violet-200">其他商店</span>';
+      }
       return '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-100 text-teal-800 border border-teal-200">藥局 약국</span>';
     }
 
     function getStoreCount(key) {
-      if (key === "cats") return CAT_STORES.length;
-      if (key === "seongsu") return SEONGSU_STORES.length;
+      if (key === "cats" || key === "seongsu" || key === "otherStores") {
+        return getStoresByTab(key).length;
+      }
       const activeList = getActiveProducts();
       if (key === "all") return activeList.length;
       return activeList.filter(p => p.store === key).length;
@@ -1745,7 +2017,7 @@
         box.innerHTML = `
           <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs sm:text-sm text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <strong>首爾貓用品店（서울 고양이 용품점）</strong>：共 6 間，資料來自 Google Maps（2026-12-10）。出發前建議先致電確認營業時間；點「給司機睇」可全螢幕顯示韓文店名與地址。
+              <strong>首爾貓用品店（서울 고양이 용품점）</strong>：出發前建議先致電確認營業時間；每間店下方都可以直接記低「呢間店買咩」同打勾已買。點「給司機睇」可全螢幕顯示韓文地址。
             </div>
           </div>
         `;
@@ -1753,7 +2025,17 @@
         box.classList.remove("hidden");
         box.innerHTML = `
           <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 text-xs sm:text-sm text-sky-950">
-            <strong>聖水洞店舖</strong>：11 間來自 makeupwithtate 貼文（你回覆話全部都好行）。nyunyu 係 Nana 另外講到的。有門牌先填地址，其餘用店名搜 Naver。點「給司機睇」可全螢幕顯示韓文。
+            <strong>聖水洞店舖</strong>：每張店舖卡都設有「呢間店買咩」清單，可以直接加想買物品同價錢、到店逐項打勾。點右上「+ 新增」亦可自己加新店舖。
+          </div>
+        `;
+      } else if (state.activeStore === "otherStores") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-4 text-xs sm:text-sm text-indigo-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <strong>其他自訂店舖</strong>：可以加弘大、明洞、江南、漢南洞等任何想行嘅店舖，並為每間店記低「買咩清單」同地址。
+            </div>
+            <button type="button" data-quick-add="store" class="shrink-0 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+ 新增店舖</button>
           </div>
         `;
       } else if (state.activeStore === "popup") {
@@ -1808,54 +2090,114 @@
 
       renderContextCallout();
 
-      if (state.activeStore === "cats" || state.activeStore === "seongsu") {
-        const spots = state.activeStore === "seongsu" ? SEONGSU_STORES : CAT_STORES;
-        const spotLabel = state.activeStore === "seongsu" ? "聖水洞店舖" : "首爾貓用品店";
+      if (state.activeStore === "cats" || state.activeStore === "seongsu" || state.activeStore === "otherStores") {
+        const spots = getStoresByTab(state.activeStore);
+        const spotLabel = state.activeStore === "seongsu"
+          ? "聖水洞店舖"
+          : (state.activeStore === "cats" ? "首爾貓用品店" : "其他自訂店舖");
         const chip = state.activeStore === "seongsu"
           ? "bg-sky-100 text-sky-800 border-sky-200"
-          : "bg-amber-100 text-amber-800 border-amber-200";
+          : (state.activeStore === "cats" ? "bg-amber-100 text-amber-800 border-amber-200" : "bg-indigo-100 text-indigo-800 border-indigo-200");
         const goBtn = state.activeStore === "seongsu"
           ? "bg-sky-600 hover:bg-sky-700"
-          : "bg-amber-500 hover:bg-amber-600";
+          : (state.activeStore === "cats" ? "bg-amber-500 hover:bg-amber-600" : "bg-indigo-600 hover:bg-indigo-700");
         filterSection.classList.add("hidden");
         emptyState.classList.add("hidden");
         btnResetFilters.classList.add("hidden");
         btnRestoreDeleted.classList.add("hidden");
-        resultsMeta.textContent = `顯示 ${spots.length} 間${spotLabel}`;
+        resultsMeta.innerHTML = `顯示 ${spots.length} 間${spotLabel} <button type="button" data-quick-add="store" class="ml-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">+ 新增店舖</button>`;
+
+        if (spots.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full text-center py-12 px-4 bg-white rounded-2xl border border-dashed border-slate-300">
+              <p class="text-base font-bold text-slate-800">仲未有自訂店舖</p>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">可以加入弘大、明洞、江南或任何想行嘅店，並記低去嗰間店要買咩。</p>
+              <button type="button" data-quick-add="store" class="mt-4 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">+ 新增第一間店舖</button>
+            </div>
+          `;
+          return;
+        }
 
         grid.innerHTML = spots.map(c => {
           const visited = !!state.visitedCats[c.id];
-          const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.ko + " " + c.address);
+          const mapsQuery = [c.ko || c.zh, c.address].filter(Boolean).join(" ");
+          const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapsQuery);
           const phoneLine = c.phone
             ? `<div><span class="text-slate-400 font-medium">電話：</span><a href="tel:${escapeHtml(c.phone)}" class="text-blue-700 hover:underline font-mono">${escapeHtml(c.phone)}</a></div>`
-            : `<div><span class="text-slate-400 font-medium">電話：</span>貼文未提供</div>`;
+            : `<div><span class="text-slate-400 font-medium">電話：</span>未提供</div>`;
+          const buyItems = getStoreBuyItems(c.id);
+          const boughtCnt = buyItems.filter(it => it.bought).length;
+          const buyListHtml = buyItems.length
+            ? `<ul class="space-y-1.5 mt-2">
+                ${buyItems.map(it => `
+                  <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-xs ${it.bought ? "bg-lime-50/80 border-lime-200 text-slate-500" : "bg-white border-slate-200 text-slate-800"}">
+                    <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer select-none">
+                      <input type="checkbox" data-store-buy-toggle="${c.id}" data-buy-item-id="${it.id}" ${it.bought ? "checked" : ""} class="rounded text-lime-600 focus:ring-lime-500 shrink-0" />
+                      <span class="truncate ${it.bought ? "line-through text-slate-400" : "font-medium"}">${escapeHtml(it.text)}</span>
+                    </label>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      ${it.priceKrw > 0 ? `<span class="text-[11px] font-mono ${it.bought ? "text-lime-700" : "text-slate-500"}">${formatKrw(it.priceKrw)} <span class="text-lime-700">(${formatMop(it.priceKrw)})</span></span>` : ""}
+                      <button type="button" data-store-buy-del="${c.id}" data-buy-item-id="${it.id}" title="移除項目" class="text-slate-300 hover:text-rose-500 p-0.5 transition" aria-label="移除">✕</button>
+                    </div>
+                  </li>
+                `).join("")}
+              </ul>`
+            : `<p class="text-[11px] text-slate-400 mt-1.5">未記低要買咩，下面可以即刻加 👇</p>`;
+
           return `
-            <article class="card-hover rounded-2xl border ${visited ? "bg-slate-100 border-slate-200 opacity-80" : "bg-white border-slate-200/90"} p-4 flex flex-col justify-between gap-3 shadow-sm">
+            <article class="card-hover rounded-2xl border ${visited ? "bg-slate-100 border-slate-200 opacity-85" : "bg-white border-slate-200/90"} p-4 flex flex-col justify-between gap-3 shadow-sm">
               <div class="space-y-2.5">
                 <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold ${chip}">${escapeHtml(c.area)}</span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold ${chip}">${escapeHtml(c.area || "自訂地區")}</span>
+                      ${c.isCustom ? `<span class="inline-block px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-violet-100 text-violet-700">自訂</span>` : ""}
+                    </div>
                     <h3 class="text-base font-bold text-slate-900 mt-1.5">${escapeHtml(c.zh)}</h3>
-                    <p class="text-xs font-medium text-slate-500">${escapeHtml(c.ko)}</p>
+                    ${c.ko ? `<p class="text-xs font-medium text-slate-500">${escapeHtml(c.ko)}</p>` : ""}
                   </div>
-                  <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer shrink-0 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
-                    <input type="checkbox" data-cat-visit="${c.id}" ${visited ? "checked" : ""} class="rounded text-amber-600 focus:ring-amber-500" />
-                    <span>${visited ? "已去" : "標記已去"}</span>
-                  </label>
+                  <div class="flex items-center gap-1 shrink-0">
+                    ${c.isCustom ? `
+                      <button type="button" data-edit-store="${c.id}" title="編輯店舖" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition" aria-label="編輯店舖">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                      </button>
+                      <button type="button" data-delete-store="${c.id}" title="刪除店舖" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" aria-label="刪除店舖">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                      </button>
+                    ` : ""}
+                    <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer shrink-0 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
+                      <input type="checkbox" data-cat-visit="${c.id}" ${visited ? "checked" : ""} class="rounded text-amber-600 focus:ring-amber-500" />
+                      <span>${visited ? "已去" : "已去"}</span>
+                    </label>
+                  </div>
                 </div>
 
                 ${c.img ? `<img src="${c.img}" alt="${escapeHtml(c.zh)}" class="w-full h-36 object-cover rounded-xl border border-slate-200" />` : ""}
                 <div class="space-y-1.5 text-xs text-slate-700 bg-slate-50 rounded-xl p-3 border border-slate-100">
-                  <div><span class="text-slate-400 font-medium">地址：</span><span class="font-medium text-slate-800">${escapeHtml(c.address)}</span></div>
+                  <div><span class="text-slate-400 font-medium">地址：</span><span class="font-medium text-slate-800">${escapeHtml(c.address || "到埗搜店名")}</span></div>
                   ${phoneLine}
-                  <div><span class="text-slate-400 font-medium">時間：</span>${escapeHtml(c.hours)}</div>
-                  <div><span class="text-slate-400 font-medium">評分：</span><span class="font-semibold text-amber-700">★ ${escapeHtml(c.rating)}</span></div>
-                  <div><span class="text-slate-400 font-medium">類型：</span>${escapeHtml(c.type)}</div>
+                  <div><span class="text-slate-400 font-medium">時間：</span>${escapeHtml(c.hours || "出發前確認")}</div>
+                  ${c.rating ? `<div><span class="text-slate-400 font-medium">評分：</span><span class="font-semibold text-amber-700">★ ${escapeHtml(c.rating)}</span></div>` : ""}
+                  ${c.type ? `<div><span class="text-slate-400 font-medium">簡介：</span>${escapeHtml(c.type)}</div>` : ""}
+                </div>
+
+                <!-- Interactive Store Buy-List ("店鋪買咩") -->
+                <div class="rounded-xl bg-amber-50/55 border border-amber-200/80 p-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-800">🛍️ 呢間店買咩</span>
+                    ${buyItems.length ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${boughtCnt === buyItems.length ? "bg-lime-600 text-white" : "bg-amber-200/80 text-amber-900"}">已買 ${boughtCnt}/${buyItems.length}</span>` : ""}
+                  </div>
+                  ${buyListHtml}
+                  <form data-store-buy-form="${c.id}" class="mt-2.5 flex items-center gap-1.5">
+                    <input name="itemText" type="text" placeholder="加想買咩（例：吊飾）" class="min-w-0 flex-1 px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-400/50" />
+                    <input name="itemPrice" type="number" min="0" step="100" placeholder="원" class="w-16 sm:w-20 px-2 py-1.5 rounded-lg border border-amber-200 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-400/50" />
+                    <button type="submit" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">+ 加</button>
+                  </form>
                 </div>
               </div>
 
               <div class="grid grid-cols-3 gap-1.5 pt-1">
-                <button type="button" data-copy-text="${escapeHtml(c.address)}" data-copy-label="地址" class="px-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">複製地址</button>
+                <button type="button" data-copy-text="${escapeHtml(c.address || c.ko || c.zh)}" data-copy-label="地址" class="px-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">複製地址</button>
                 <button type="button" data-show-cat="${c.id}" class="px-2 py-2 rounded-xl ${goBtn} text-white text-xs font-semibold transition">給司機睇</button>
                 <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold text-center transition">地圖 ↗</a>
               </div>
@@ -1874,7 +2216,7 @@
       if (deletedCount > 0) {
         btnRestoreDeleted.textContent = `已刪除 ${deletedCount} 件（點此還原）`;
       }
-      resultsMeta.textContent = `顯示 ${filtered.length} / ${getStoreCount(state.activeStore)} 件商品`;
+      resultsMeta.innerHTML = `顯示 ${filtered.length} / ${getStoreCount(state.activeStore)} 件商品 <button type="button" data-quick-add="product" class="ml-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-lime-100 hover:bg-lime-200 text-lime-900 text-xs font-bold transition">+ 新增商品</button>`;
 
       if (filtered.length === 0) {
         grid.innerHTML = "";
@@ -1894,10 +2236,10 @@
 
         const imgBlock = p.img
           ? `<img src="${p.img}" alt="${escapeHtml(p.zh)}" loading="lazy" class="w-full h-full ${p.imgFit === "cover" ? "object-cover" : "object-contain p-1.5"}" />`
-          : `<div class="w-full h-full flex flex-col items-center justify-center text-center p-3 bg-teal-50/70 text-teal-800">
-               <svg class="w-7 h-7 mb-1 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
-               <span class="text-[11px] font-semibold">未取到官方圖</span>
-               <span class="text-[10px] text-teal-600 mt-0.5">可按「給店員睇」</span>
+          : `<div class="w-full h-full flex flex-col items-center justify-center text-center p-3 bg-slate-50 text-slate-500">
+               <svg class="w-7 h-7 mb-1 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+               <span class="text-[11px] font-semibold">自訂商品</span>
+               <span class="text-[10px] text-slate-400 mt-0.5">可編輯補圖</span>
              </div>`;
 
         return `
@@ -1908,9 +2250,15 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   ${storeBadgeHtml(p.store)}
                   <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">${escapeHtml(p.tag)}</span>
+                  ${p.isCustom ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-violet-100 text-violet-700">自訂</span>` : ""}
                   ${discount >= 15 ? `<span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700">-${discount}%</span>` : ""}
                 </div>
                 <div class="flex items-center gap-0.5 shrink-0">
+                  ${p.isCustom ? `
+                    <button type="button" data-edit-product="${p.id}" title="編輯商品" aria-label="編輯商品" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    </button>
+                  ` : ""}
                   <button type="button" data-toggle-star="${p.id}" title="收藏必買" aria-label="收藏必買" class="p-1.5 rounded-lg transition ${isStarred ? "text-amber-500 bg-amber-50" : "text-slate-300 hover:text-amber-400 hover:bg-slate-50"}">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isStarred ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                   </button>
@@ -1952,8 +2300,8 @@
 
               <!-- Spec & Effect snippet -->
               <div class="text-xs text-slate-600 bg-slate-50/90 rounded-xl px-3 py-2 border border-slate-100 space-y-1">
-                <div class="line-clamp-2"><span class="font-semibold text-slate-700">構成：</span>${escapeHtml(p.spec)}</div>
-                <div class="line-clamp-2"><span class="font-semibold text-slate-700">功用：</span>${escapeHtml(p.effect)}</div>
+                <div class="line-clamp-2"><span class="font-semibold text-slate-700">構成：</span>${escapeHtml(p.spec || "—")}</div>
+                <div class="line-clamp-2"><span class="font-semibold text-slate-700">功用：</span>${escapeHtml(p.effect || "—")}</div>
               </div>
             </div>
 
@@ -2003,8 +2351,13 @@
         }
       });
 
+      const sb = getStoreBuyTotals();
+      boughtItemsCount += sb.boughtCount;
+      boughtKrw += sb.boughtKrw;
+      allKrw += sb.allKrw;
+
       document.getElementById("barBoughtCount").textContent = String(boughtItemsCount);
-      document.getElementById("barTotalCount").textContent = String(activeProducts.length);
+      document.getElementById("barTotalCount").textContent = String(activeProducts.length + sb.totalCount);
       document.getElementById("barBoughtMop").textContent = formatMop(boughtKrw);
       document.getElementById("barBoughtKrw").textContent = "(" + formatKrw(boughtKrw) + ")";
       document.getElementById("barAllMop").textContent = formatMop(allKrw);
@@ -2023,13 +2376,14 @@
     }
 
     function openDetailModal(productId) {
-      const p = PRODUCTS.find(x => x.id === productId);
+      const p = getAllProducts().find(x => x.id === productId);
       if (!p) return;
       const effKrw = getEffectivePrice(p);
       const badges = document.getElementById("detailModalBadges");
       badges.innerHTML = `
         ${storeBadgeHtml(p.store)}
-        <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-200/70 text-slate-700">${escapeHtml(p.section)}</span>
+        <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-200/70 text-slate-700">${escapeHtml(p.section || p.tag)}</span>
+        ${p.isCustom ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-violet-100 text-violet-700">自訂商品</span>` : ""}
       `;
 
       const body = document.getElementById("detailModalBody");
@@ -2038,15 +2392,15 @@
           <div class="w-40 h-40 shrink-0 rounded-2xl border border-slate-200 bg-white overflow-hidden flex items-center justify-center">
             ${p.img
               ? `<img src="${p.img}" alt="${escapeHtml(p.zh)}" class="w-full h-full ${p.imgFit === "cover" ? "object-cover" : "object-contain p-2"}" />`
-              : `<div class="text-center p-4 text-teal-700 text-xs font-semibold">未取到官方產品圖</div>`}
+              : `<div class="text-center p-4 text-slate-400 text-xs font-semibold">未上傳相片</div>`}
           </div>
           <div class="flex-1 space-y-2 text-center sm:text-left">
             <h2 class="text-lg font-bold text-slate-900 leading-snug">${escapeHtml(p.zh)}</h2>
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-left">
-              <span class="text-xs sm:text-sm font-medium text-slate-800 break-words">${escapeHtml(p.ko)}</span>
-              <button type="button" data-copy-text="${escapeHtml(p.ko)}" data-copy-label="韓文名" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700">複製</button>
+              <span class="text-xs sm:text-sm font-medium text-slate-800 break-words">${escapeHtml(p.ko || p.zh)}</span>
+              <button type="button" data-copy-text="${escapeHtml(p.ko || p.zh)}" data-copy-label="名稱" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700">複製</button>
             </div>
-            <p class="text-xs text-slate-500">${escapeHtml(p.en)}</p>
+            ${p.en ? `<p class="text-xs text-slate-500">${escapeHtml(p.en)}</p>` : ""}
           </div>
         </div>
 
@@ -2056,26 +2410,30 @@
             ${(p.excludeFromBudget || (p.priceDisplayKrw && !p.priceKrw)) ? "" : `<span class="text-base font-bold text-lime-800">≈ ${formatMop(effKrw)}</span>`}
             ${p.origKrw && p.origKrw > effKrw ? `<span class="text-xs text-slate-400 line-through font-mono">原價 ${formatKrw(p.origKrw)}</span>` : ""}
           </div>
-          <p class="text-xs text-slate-600 mt-1">${escapeHtml(p.priceNote)}</p>
+          ${p.priceNote ? `<p class="text-xs text-slate-600 mt-1">${escapeHtml(p.priceNote)}</p>` : ""}
         </div>
 
         <div class="space-y-3 text-sm">
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
             <div class="text-xs font-bold text-slate-400 uppercase mb-1">構成 / 規格</div>
-            <p class="text-slate-800">${escapeHtml(p.spec)}</p>
+            <p class="text-slate-800">${escapeHtml(p.spec || "—")}</p>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
             <div class="text-xs font-bold text-slate-400 uppercase mb-1">功用</div>
-            <p class="text-slate-800">${escapeHtml(p.effect)}</p>
+            <p class="text-slate-800">${escapeHtml(p.effect || "—")}</p>
           </div>
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-            <div class="text-xs font-bold text-slate-400 uppercase mb-1">適合膚質</div>
-            <p class="text-slate-800">${escapeHtml(p.skin)}</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-            <div class="text-xs font-bold text-slate-400 uppercase mb-1">真實評價摘要（含來源）</div>
-            <p class="text-slate-800 leading-relaxed">${escapeHtml(p.review)}</p>
-          </div>
+          ${p.skin ? `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-xs font-bold text-slate-400 uppercase mb-1">適合膚質</div>
+              <p class="text-slate-800">${escapeHtml(p.skin)}</p>
+            </div>
+          ` : ""}
+          ${p.review ? `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-xs font-bold text-slate-400 uppercase mb-1">備註 / 評價摘要</div>
+              <p class="text-slate-800 leading-relaxed">${escapeHtml(p.review)}</p>
+            </div>
+          ` : ""}
           ${p.isMedicine ? `
             <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
               ※ 不是用藥建議。請向藥劑師說明症狀與既有疾病／用藥後再購買。
@@ -2084,10 +2442,13 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <button type="button" data-delete-product="${p.id}" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-semibold transition">刪除商品</button>
+          <div class="flex items-center gap-2">
+            <button type="button" data-delete-product="${p.id}" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-semibold transition">刪除商品</button>
+            ${p.isCustom ? `<button type="button" data-edit-product="${p.id}" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-sm font-semibold transition">編輯</button>` : ""}
+          </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" data-show-staff="${p.id}" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">給店員睇（大字卡）</button>
-            ${p.url ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-lime-600 hover:bg-lime-700 text-white text-sm font-semibold transition">開啟官方產品頁 ↗</a>` : ""}
+            ${p.url ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-lime-600 hover:bg-lime-700 text-white text-sm font-semibold transition">開啟產品頁 ↗</a>` : ""}
           </div>
         </div>
       `;
@@ -2095,17 +2456,17 @@
     }
 
     function openStaffModalForProduct(productId) {
-      const p = PRODUCTS.find(x => x.id === productId);
+      const p = getAllProducts().find(x => x.id === productId);
       if (!p) return;
       document.getElementById("staffModalTitle").textContent = "給店員睇 · SHOW TO STAFF";
       document.getElementById("staffModalBody").innerHTML = `
         <p class="text-xs text-slate-500">이 제품 어디에 있나요?（請問這款產品在哪裡？）</p>
         ${p.img ? `<img src="${p.img}" alt="${escapeHtml(p.zh)}" class="w-44 h-44 mx-auto ${p.imgFit === "cover" ? "object-cover" : "object-contain p-2"} rounded-2xl border border-slate-200 bg-white" />` : ""}
-        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug break-words px-2">${escapeHtml(p.ko)}</div>
+        <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug break-words px-2">${escapeHtml(p.ko || p.zh)}</div>
         <div class="text-sm font-semibold text-slate-600">${escapeHtml(p.zh)}</div>
-        <div class="inline-block px-3 py-1.5 rounded-xl bg-slate-100 text-xs text-slate-700 font-medium">${escapeHtml(p.spec)}</div>
+        ${p.spec ? `<div class="inline-block px-3 py-1.5 rounded-xl bg-slate-100 text-xs text-slate-700 font-medium">${escapeHtml(p.spec)}</div>` : ""}
         <div class="pt-2 flex justify-center gap-2">
-          <button type="button" data-copy-text="${escapeHtml(p.ko)}" data-copy-label="韓文名稱" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">一鍵複製韓文名</button>
+          <button type="button" data-copy-text="${escapeHtml(p.ko || p.zh)}" data-copy-label="韓文名稱" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">一鍵複製名稱</button>
           <button type="button" data-close-modal="staffModal" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">關閉</button>
         </div>
       `;
@@ -2113,17 +2474,17 @@
     }
 
     function openStaffModalForCat(catId) {
-      const c = CAT_STORES.find(x => x.id === catId) || SEONGSU_STORES.find(x => x.id === catId);
+      const c = getAllStores().find(x => x.id === catId);
       if (!c) return;
       document.getElementById("staffModalTitle").textContent = "給司機／路人睇 · TAXI CARD";
       document.getElementById("staffModalBody").innerHTML = `
         <p class="text-xs text-slate-500">여기로 가 주세요.（請載我到這裡。）</p>
-        <div class="text-3xl font-extrabold text-slate-900 leading-snug">${escapeHtml(c.ko)}</div>
-        <div class="text-sm font-semibold text-amber-700">${escapeHtml(c.zh)} · ${escapeHtml(c.area)}</div>
-        <div class="p-4 rounded-2xl bg-slate-100 text-lg font-bold text-slate-900 break-words">${escapeHtml(c.address)}</div>
+        <div class="text-3xl font-extrabold text-slate-900 leading-snug">${escapeHtml(c.ko || c.zh)}</div>
+        <div class="text-sm font-semibold text-amber-700">${escapeHtml(c.zh)}${c.area ? " · " + escapeHtml(c.area) : ""}</div>
+        <div class="p-4 rounded-2xl bg-slate-100 text-lg font-bold text-slate-900 break-words">${escapeHtml(c.address || c.ko || c.zh)}</div>
         ${c.phone ? `<div class="text-sm font-mono text-slate-600">TEL: ${escapeHtml(c.phone)}</div>` : ""}
         <div class="pt-2 flex justify-center gap-2">
-          <button type="button" data-copy-text="${escapeHtml(c.address)}" data-copy-label="韓文地址" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition">複製韓文地址</button>
+          <button type="button" data-copy-text="${escapeHtml(c.address || c.ko || c.zh)}" data-copy-label="韓文地址" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition">複製韓文地址</button>
           <button type="button" data-close-modal="staffModal" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">關閉</button>
         </div>
       `;
@@ -2136,7 +2497,8 @@
         { key: "oliveyoung", name: "Olive Young", badge: "bg-lime-100 text-lime-800" },
         { key: "daiso", name: "Daiso", badge: "bg-red-100 text-red-700" },
         { key: "pharmacy", name: "藥局 약국", badge: "bg-teal-100 text-teal-800" },
-        { key: "popup", name: "IG 快閃", badge: "bg-fuchsia-100 text-fuchsia-800" }
+        { key: "popup", name: "IG 快閃", badge: "bg-fuchsia-100 text-fuchsia-800" },
+        { key: "other", name: "其他商店", badge: "bg-violet-100 text-violet-800" }
       ];
 
       let totalBoughtKrw = 0;
@@ -2147,6 +2509,7 @@
       const deletedProducts = getDeletedProducts();
       const storeRows = stores.map(s => {
         const items = activeProducts.filter(p => p.store === s.key);
+        if (s.key === "other" && items.length === 0) return "";
         let bKrw = 0, aKrw = 0, bCnt = 0;
         items.forEach(p => {
           const sub = p.excludeFromBudget ? 0 : getEffectivePrice(p) * getQty(p.id);
@@ -2173,41 +2536,75 @@
         `;
       }).join("");
 
+      const sb = getStoreBuyTotals();
+      totalBoughtKrw += sb.boughtKrw;
+      totalAllKrw += sb.allKrw;
+      totalBoughtCnt += sb.boughtCount;
+
+      const storeBuySummaryRow = sb.totalCount > 0 ? `
+        <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/60 flex items-center justify-between gap-3">
+          <div>
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-200/80 text-amber-900">🛍️ 店舖買咩清單</span>
+            <div class="text-xs text-slate-600 mt-1">已買 ${sb.boughtCount} / ${sb.totalCount} 項</div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm font-bold text-slate-900">已買 ${formatMop(sb.boughtKrw)} <span class="text-xs font-normal text-slate-500 font-mono">(${formatKrw(sb.boughtKrw)})</span></div>
+            <div class="text-xs text-slate-500 mt-0.5">已填價預估 ${formatMop(sb.allKrw)} (${formatKrw(sb.allKrw)})</div>
+          </div>
+        </div>
+      ` : "";
+
       const boughtList = activeProducts.filter(p => state.bought[p.id]);
-      const boughtListHtml = boughtList.length
-        ? boughtList.map(p => {
-            const q = getQty(p.id);
-            const sub = p.excludeFromBudget ? 0 : getEffectivePrice(p) * q;
-            const priceLabel = p.excludeFromBudget ? "滿額贈，不計入" : `${formatKrw(sub)} (${formatMop(sub)})`;
-            return `
+      const boughtStoreEntries = [];
+      getAllStores().forEach(st => {
+        if (state.deletedStores[st.id]) return;
+        getStoreBuyItems(st.id).filter(it => it.bought).forEach(it => {
+          boughtStoreEntries.push({ storeName: st.zh, text: it.text, priceKrw: it.priceKrw || 0 });
+        });
+      });
+
+      const boughtListHtml = (boughtList.length || boughtStoreEntries.length)
+        ? [
+            ...boughtList.map(p => {
+              const q = getQty(p.id);
+              const sub = p.excludeFromBudget ? 0 : getEffectivePrice(p) * q;
+              const priceLabel = p.excludeFromBudget ? "滿額贈，不計入" : `${formatKrw(sub)} (${formatMop(sub)})`;
+              return `
+                <div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-0 text-xs">
+                  <span class="font-medium text-slate-800 truncate">${escapeHtml(p.zh)} ×${q}</span>
+                  <span class="shrink-0 font-mono font-semibold text-slate-700">${priceLabel}</span>
+                </div>
+              `;
+            }),
+            ...boughtStoreEntries.map(it => `
               <div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-0 text-xs">
-                <span class="font-medium text-slate-800 truncate">${escapeHtml(p.zh)} ×${q}</span>
-                <span class="shrink-0 font-mono font-semibold text-slate-700">${priceLabel}</span>
+                <span class="font-medium text-slate-800 truncate">[${escapeHtml(it.storeName)}] ${escapeHtml(it.text)}</span>
+                <span class="shrink-0 font-mono font-semibold text-slate-700">${it.priceKrw > 0 ? `${formatKrw(it.priceKrw)} (${formatMop(it.priceKrw)})` : "未填價"}</span>
               </div>
-            `;
-          }).join("")
-        : `<p class="text-xs text-slate-400 py-3 text-center">尚未勾選任何已買商品。在清單卡片點擊「未買」即可計入。</p>`;
+            `)
+          ].join("")
+        : `<p class="text-xs text-slate-400 py-3 text-center">尚未勾選任何已買項目。在商品卡或店舖「買咩清單」打勾即可計入。</p>`;
 
       document.getElementById("budgetModalBody").innerHTML = `
         <div class="grid grid-cols-2 gap-3">
           <div class="p-4 rounded-2xl bg-lime-50 border border-lime-200">
-            <div class="text-xs font-semibold text-lime-800">已買合計（${totalBoughtCnt} 件）</div>
+            <div class="text-xs font-semibold text-lime-800">已買合計（${totalBoughtCnt} 項）</div>
             <div class="text-xl font-extrabold text-lime-900 mt-1">${formatMop(totalBoughtKrw)}</div>
             <div class="text-xs font-mono text-lime-700 mt-0.5">${formatKrw(totalBoughtKrw)}</div>
           </div>
           <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200">
-            <div class="text-xs font-semibold text-slate-600">全清單預估（${activeProducts.length} 件）</div>
+            <div class="text-xs font-semibold text-slate-600">全清單預估（${activeProducts.length + sb.totalCount} 項）</div>
             <div class="text-xl font-extrabold text-slate-900 mt-1">${formatMop(totalAllKrw)}</div>
             <div class="text-xs font-mono text-slate-500 mt-0.5">${formatKrw(totalAllKrw)}</div>
           </div>
         </div>
 
-        <div class="space-y-2">${storeRows}</div>
+        <div class="space-y-2">${storeRows}${storeBuySummaryRow}</div>
 
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <h3 class="text-xs font-bold text-slate-500 uppercase">已買項目明細</h3>
-            ${boughtList.length ? `<button id="btnClearBought" type="button" class="text-xs text-rose-600 hover:text-rose-800 font-semibold">清除全部已買勾選</button>` : ""}
+            ${(boughtList.length || boughtStoreEntries.length) ? `<button id="btnClearBought" type="button" class="text-xs text-rose-600 hover:text-rose-800 font-semibold">清除全部已買勾選</button>` : ""}
           </div>
           <div class="rounded-xl border border-slate-200 px-3.5 py-1 bg-white max-h-48 overflow-y-auto">${boughtListHtml}</div>
         </div>
@@ -2228,12 +2625,26 @@
             </div>
           </div>
         ` : ""}
+
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-400">自訂商品、店舖同勾選進度自動儲喺本機瀏覽器</span>
+          <div class="flex items-center gap-2">
+            <button id="btnExportBackup" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">匯出備份</button>
+            <label class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition">
+              匯入備份
+              <input id="inputImportBackup" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
       `;
 
       const clearBtn = document.getElementById("btnClearBought");
       if (clearBtn) {
         clearBtn.addEventListener("click", () => {
           state.bought = {};
+          Object.values(state.storeBuyList).forEach(arr => {
+            if (Array.isArray(arr)) arr.forEach(it => { it.bought = false; });
+          });
           saveState();
           renderAll();
           openBudgetModal();
@@ -2248,6 +2659,65 @@
           renderAll();
           openBudgetModal();
           showToast("已還原所有已刪除商品");
+        });
+      }
+      const exportBtn = document.getElementById("btnExportBackup");
+      if (exportBtn) {
+        exportBtn.addEventListener("click", () => {
+          const payload = JSON.stringify({
+            rate: state.rate,
+            useLatestPrice: state.useLatestPrice,
+            bought: state.bought,
+            qty: state.qty,
+            starred: state.starred,
+            deleted: state.deleted,
+            visitedCats: state.visitedCats,
+            customProducts: state.customProducts,
+            customStores: state.customStores,
+            deletedStores: state.deletedStores,
+            storeBuyList: state.storeBuyList
+          }, null, 2);
+          const blob = new Blob([payload], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "kr_shopping_backup.json";
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("已匯出清單備份檔");
+        });
+      }
+      const importInput = document.getElementById("inputImportBackup");
+      if (importInput) {
+        importInput.addEventListener("change", (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(String(reader.result || ""));
+              if (data && typeof data === "object") {
+                if (typeof data.rate === "number" && data.rate > 0) state.rate = data.rate;
+                if (typeof data.useLatestPrice === "boolean") state.useLatestPrice = data.useLatestPrice;
+                if (data.bought && typeof data.bought === "object") state.bought = data.bought;
+                if (data.qty && typeof data.qty === "object") state.qty = data.qty;
+                if (data.starred && typeof data.starred === "object") state.starred = data.starred;
+                if (data.deleted && typeof data.deleted === "object") state.deleted = data.deleted;
+                if (data.visitedCats && typeof data.visitedCats === "object") state.visitedCats = data.visitedCats;
+                if (Array.isArray(data.customProducts)) state.customProducts = data.customProducts;
+                if (Array.isArray(data.customStores)) state.customStores = data.customStores;
+                if (data.deletedStores && typeof data.deletedStores === "object") state.deletedStores = data.deletedStores;
+                if (data.storeBuyList && typeof data.storeBuyList === "object") state.storeBuyList = data.storeBuyList;
+                saveState();
+                renderAll();
+                openBudgetModal();
+                showToast("已匯入清單備份");
+              }
+            } catch (err) {
+              showToast("備份檔格式不正確");
+            }
+          };
+          reader.readAsText(file);
         });
       }
       openModal("budgetModal");
@@ -2271,6 +2741,164 @@
       } else {
         krwEl.value = "";
       }
+    }
+
+    // Custom Add/Edit Modal & Image Compression Helpers
+    let pendingProductImg = null;
+    let pendingStoreImg = null;
+
+    function compressImageFile(file, maxSide) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("讀取相片失敗"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("無法解析圖片"));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.8));
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateImgPreview(boxId, clearBtnId, src) {
+      const box = document.getElementById(boxId);
+      const clearBtn = document.getElementById(clearBtnId);
+      if (src) {
+        box.innerHTML = `<img src="${escapeHtml(src)}" alt="預覽" class="w-full h-full object-cover" />`;
+        clearBtn.classList.remove("hidden");
+      } else {
+        box.innerHTML = "無相片";
+        clearBtn.classList.add("hidden");
+      }
+    }
+
+    function setAddModalMode(mode) {
+      const isStore = mode === "store";
+      const pForm = document.getElementById("customProductForm");
+      const sForm = document.getElementById("customStoreForm");
+      const btnP = document.getElementById("btnAddModeProduct");
+      const btnS = document.getElementById("btnAddModeStore");
+      pForm.classList.toggle("hidden", isStore);
+      sForm.classList.toggle("hidden", !isStore);
+      if (isStore) {
+        btnS.className = "py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-slate-900 shadow-sm";
+        btnP.className = "py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-500 hover:text-slate-900";
+      } else {
+        btnP.className = "py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-slate-900 shadow-sm";
+        btnS.className = "py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-500 hover:text-slate-900";
+      }
+    }
+
+    function updateCpPriceHint() {
+      const val = parseFloat(document.getElementById("cpPrice").value);
+      const hint = document.getElementById("cpPriceMopHint");
+      if (Number.isFinite(val) && val > 0) {
+        hint.textContent = `≈ ${formatMop(val)}`;
+      } else {
+        hint.textContent = "留空顯示「到店確認」";
+      }
+    }
+
+    function openAddModal(forcedMode) {
+      const isCurrentlyStoreTab = ["seongsu", "cats", "otherStores"].includes(state.activeStore);
+      const mode = forcedMode || (isCurrentlyStoreTab ? "store" : "product");
+      document.getElementById("addModalTitle").textContent = "自行新增商品／店舖";
+      document.getElementById("addModeSwitchWrap").classList.remove("hidden");
+
+      // Reset product form
+      document.getElementById("customProductForm").reset();
+      document.getElementById("cpEditId").value = "";
+      document.getElementById("cpSubmitBtn").textContent = "加入購物清單";
+      if (["oliveyoung", "daiso", "pharmacy", "popup", "other"].includes(state.activeStore)) {
+        document.getElementById("cpStore").value = state.activeStore;
+      }
+      pendingProductImg = null;
+      updateImgPreview("cpImgPreviewBox", "cpClearImg", null);
+      updateCpPriceHint();
+
+      // Reset store form
+      document.getElementById("customStoreForm").reset();
+      document.getElementById("csEditId").value = "";
+      document.getElementById("csSubmitBtn").textContent = "加入店舖清單";
+      if (isCurrentlyStoreTab) {
+        document.getElementById("csCategory").value = state.activeStore;
+      }
+      pendingStoreImg = null;
+      updateImgPreview("csImgPreviewBox", "csClearImg", null);
+
+      setAddModalMode(mode);
+      openModal("addItemModal");
+    }
+
+    function openEditProductModal(productId) {
+      const p = state.customProducts.find(x => x.id === productId);
+      if (!p) return;
+      closeModal("detailModal");
+      document.getElementById("addModalTitle").textContent = "編輯自訂商品";
+      document.getElementById("addModeSwitchWrap").classList.add("hidden");
+      setAddModalMode("product");
+
+      document.getElementById("cpEditId").value = p.id;
+      document.getElementById("cpStore").value = p.store || "oliveyoung";
+      document.getElementById("cpTag").value = SUBTAGS.includes(p.tag) ? p.tag : "自訂";
+      document.getElementById("cpZh").value = p.zh || "";
+      document.getElementById("cpKo").value = p.ko === p.zh ? "" : (p.ko || "");
+      document.getElementById("cpPrice").value = p.priceKrw > 0 ? p.priceKrw : "";
+      document.getElementById("cpSpec").value = p.spec || "";
+      document.getElementById("cpEffect").value = p.effect || "";
+      document.getElementById("cpNote").value = p.review || "";
+      document.getElementById("cpImgUrl").value = p.img && !p.img.startsWith("data:") ? p.img : "";
+      pendingProductImg = p.img || null;
+      updateImgPreview("cpImgPreviewBox", "cpClearImg", pendingProductImg);
+      updateCpPriceHint();
+      document.getElementById("cpSubmitBtn").textContent = "儲存修改";
+      openModal("addItemModal");
+    }
+
+    function openEditStoreModal(storeId) {
+      const s = state.customStores.find(x => x.id === storeId);
+      if (!s) return;
+      document.getElementById("addModalTitle").textContent = "編輯自訂店舖";
+      document.getElementById("addModeSwitchWrap").classList.add("hidden");
+      setAddModalMode("store");
+
+      document.getElementById("csEditId").value = s.id;
+      document.getElementById("csCategory").value = s.category || "otherStores";
+      document.getElementById("csArea").value = s.area || "";
+      document.getElementById("csZh").value = s.zh || "";
+      document.getElementById("csKo").value = s.ko || "";
+      document.getElementById("csAddress").value = s.address || "";
+      document.getElementById("csHours").value = s.hours || "";
+      document.getElementById("csPhone").value = s.phone || "";
+      document.getElementById("csType").value = s.type || "";
+      const existingBuy = getStoreBuyItems(s.id);
+      document.getElementById("csBuyItems").value = existingBuy.map(it => it.priceKrw > 0 ? `${it.text} ${it.priceKrw}` : it.text).join("\n");
+      document.getElementById("csImgUrl").value = s.img && !s.img.startsWith("data:") ? s.img : "";
+      pendingStoreImg = s.img || null;
+      updateImgPreview("csImgPreviewBox", "csClearImg", pendingStoreImg);
+      document.getElementById("csSubmitBtn").textContent = "儲存修改";
+      openModal("addItemModal");
     }
 
     function renderAll() {
@@ -2365,6 +2993,165 @@
       });
 
       // Header & Footer modal triggers
+      document.getElementById("btnOpenAdd").addEventListener("click", () => openAddModal());
+      document.getElementById("btnAddModeProduct").addEventListener("click", () => setAddModalMode("product"));
+      document.getElementById("btnAddModeStore").addEventListener("click", () => setAddModalMode("store"));
+      document.getElementById("cpPrice").addEventListener("input", updateCpPriceHint);
+
+      document.getElementById("cpImgFile").addEventListener("change", async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          pendingProductImg = await compressImageFile(f, 360);
+          document.getElementById("cpImgUrl").value = "";
+          updateImgPreview("cpImgPreviewBox", "cpClearImg", pendingProductImg);
+        } catch (err) {
+          showToast("相片讀取失敗，請換一張試下");
+        }
+      });
+      document.getElementById("cpImgUrl").addEventListener("input", (e) => {
+        const u = e.target.value.trim();
+        pendingProductImg = u || null;
+        updateImgPreview("cpImgPreviewBox", "cpClearImg", pendingProductImg);
+      });
+      document.getElementById("cpClearImg").addEventListener("click", () => {
+        pendingProductImg = null;
+        document.getElementById("cpImgFile").value = "";
+        document.getElementById("cpImgUrl").value = "";
+        updateImgPreview("cpImgPreviewBox", "cpClearImg", null);
+      });
+
+      document.getElementById("csImgFile").addEventListener("change", async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          pendingStoreImg = await compressImageFile(f, 480);
+          document.getElementById("csImgUrl").value = "";
+          updateImgPreview("csImgPreviewBox", "csClearImg", pendingStoreImg);
+        } catch (err) {
+          showToast("相片讀取失敗，請換一張試下");
+        }
+      });
+      document.getElementById("csImgUrl").addEventListener("input", (e) => {
+        const u = e.target.value.trim();
+        pendingStoreImg = u || null;
+        updateImgPreview("csImgPreviewBox", "csClearImg", pendingStoreImg);
+      });
+      document.getElementById("csClearImg").addEventListener("click", () => {
+        pendingStoreImg = null;
+        document.getElementById("csImgFile").value = "";
+        document.getElementById("csImgUrl").value = "";
+        updateImgPreview("csImgPreviewBox", "csClearImg", null);
+      });
+
+      // Custom Product submit
+      document.getElementById("customProductForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("cpEditId").value.trim();
+        const store = document.getElementById("cpStore").value;
+        const tag = document.getElementById("cpTag").value || "自訂";
+        const zh = document.getElementById("cpZh").value.trim();
+        if (!zh) return;
+        const ko = document.getElementById("cpKo").value.trim() || zh;
+        const rawPrice = parseFloat(document.getElementById("cpPrice").value);
+        const priceKrw = Number.isFinite(rawPrice) && rawPrice > 0 ? Math.round(rawPrice) : 0;
+        const spec = document.getElementById("cpSpec").value.trim() || "自訂項目";
+        const effect = document.getElementById("cpEffect").value.trim() || "自行新增的必買商品";
+        const review = document.getElementById("cpNote").value.trim();
+        const img = pendingProductImg || null;
+
+        const itemObj = {
+          id: editId || ("cp-" + Date.now().toString(36)),
+          store,
+          section: "自行新增",
+          tag,
+          img,
+          imgFit: img ? "cover" : undefined,
+          ko,
+          zh,
+          en: "",
+          priceKrw,
+          priceDisplayKrw: priceKrw > 0 ? undefined : "到店確認",
+          origKrw: null,
+          priceNote: priceKrw > 0 ? `自訂參考價：${formatKrw(priceKrw)}` : "未填價錢，到店再確認",
+          spec,
+          effect,
+          skin: "",
+          review,
+          url: null,
+          isMedicine: store === "pharmacy",
+          isCustom: true
+        };
+
+        if (editId) {
+          const idx = state.customProducts.findIndex(x => x.id === editId);
+          if (idx >= 0) state.customProducts[idx] = itemObj;
+          showToast("已更新「" + zh + "」");
+        } else {
+          state.customProducts.unshift(itemObj);
+          if (["seongsu", "cats", "otherStores"].includes(state.activeStore)) {
+            state.activeStore = store;
+          }
+          showToast("已加入商品「" + zh + "」");
+        }
+        saveState();
+        closeModal("addItemModal");
+        renderAll();
+      });
+
+      // Custom Store submit
+      document.getElementById("customStoreForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("csEditId").value.trim();
+        const category = document.getElementById("csCategory").value || "otherStores";
+        const zh = document.getElementById("csZh").value.trim();
+        if (!zh) return;
+        const ko = document.getElementById("csKo").value.trim();
+        const area = document.getElementById("csArea").value.trim() || (category === "seongsu" ? "聖水洞" : "首爾");
+        const address = document.getElementById("csAddress").value.trim();
+        const hours = document.getElementById("csHours").value.trim();
+        const phone = document.getElementById("csPhone").value.trim();
+        const type = document.getElementById("csType").value.trim();
+        const buyLines = document.getElementById("csBuyItems").value.split(/\r?\n/).map(parseBuyLine).filter(Boolean);
+        const img = pendingStoreImg || null;
+        const storeId = editId || ("cs-" + Date.now().toString(36));
+
+        const storeObj = {
+          id: storeId,
+          category,
+          img,
+          ko,
+          zh,
+          area,
+          address,
+          phone,
+          hours,
+          rating: "",
+          type,
+          isCustom: true
+        };
+
+        if (editId) {
+          const idx = state.customStores.findIndex(x => x.id === editId);
+          if (idx >= 0) state.customStores[idx] = storeObj;
+          // Preserve bought status for matching text lines
+          const oldMap = {};
+          getStoreBuyItems(storeId).forEach(it => { oldMap[it.text] = it.bought; });
+          state.storeBuyList[storeId] = buyLines.map(it => ({ ...it, bought: !!oldMap[it.text] }));
+          showToast("已更新店舖「" + zh + "」");
+        } else {
+          state.customStores.unshift(storeObj);
+          if (buyLines.length) {
+            state.storeBuyList[storeId] = buyLines;
+          }
+          state.activeStore = category;
+          showToast("已加入店舖「" + zh + "」");
+        }
+        saveState();
+        closeModal("addItemModal");
+        renderAll();
+      });
+
       document.getElementById("btnOpenConverter").addEventListener("click", () => {
         document.getElementById("rateInput").value = state.rate;
         syncConverterFromKrw();
@@ -2402,6 +3189,33 @@
         });
       });
 
+      // Inline "呢間店買咩" form submit delegation
+      document.body.addEventListener("submit", (e) => {
+        const buyForm = e.target.closest("[data-store-buy-form]");
+        if (!buyForm) return;
+        e.preventDefault();
+        const storeId = buyForm.getAttribute("data-store-buy-form");
+        const textInput = buyForm.querySelector('input[name="itemText"]');
+        const priceInput = buyForm.querySelector('input[name="itemPrice"]');
+        const text = (textInput.value || "").trim();
+        if (!text) return;
+        const rawP = parseFloat(priceInput.value);
+        const priceKrw = Number.isFinite(rawP) && rawP > 0 ? Math.round(rawP) : 0;
+        if (!Array.isArray(state.storeBuyList[storeId])) {
+          state.storeBuyList[storeId] = [];
+        }
+        state.storeBuyList[storeId].push({
+          id: "sb-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
+          text,
+          priceKrw,
+          bought: false
+        });
+        saveState();
+        renderItems();
+        updateSummaryBar();
+        showToast("已加入「" + text + "」");
+      });
+
       // Global click delegation for cards & modals
       document.body.addEventListener("click", (e) => {
         const closeBtn = e.target.closest("[data-close-modal]");
@@ -2412,6 +3226,53 @@
         // Backdrop click closes modal
         if (e.target.classList.contains("modal-backdrop") || e.target.id === "staffModal") {
           closeModal(e.target.id);
+          return;
+        }
+
+        const quickAddBtn = e.target.closest("[data-quick-add]");
+        if (quickAddBtn) {
+          openAddModal(quickAddBtn.getAttribute("data-quick-add"));
+          return;
+        }
+
+        const editProdBtn = e.target.closest("[data-edit-product]");
+        if (editProdBtn) {
+          openEditProductModal(editProdBtn.getAttribute("data-edit-product"));
+          return;
+        }
+
+        const editStoreBtn = e.target.closest("[data-edit-store]");
+        if (editStoreBtn) {
+          openEditStoreModal(editStoreBtn.getAttribute("data-edit-store"));
+          return;
+        }
+
+        const delStoreBtn = e.target.closest("[data-delete-store]");
+        if (delStoreBtn) {
+          const sid = delStoreBtn.getAttribute("data-delete-store");
+          const st = getAllStores().find(x => x.id === sid);
+          state.deletedStores[sid] = true;
+          saveState();
+          renderAll();
+          const sName = st ? st.zh : "店舖";
+          showToast("已刪除店舖「" + sName + "」", () => {
+            delete state.deletedStores[sid];
+            saveState();
+            renderAll();
+            showToast("已復原「" + sName + "」");
+          });
+          return;
+        }
+
+        const delBuyItemBtn = e.target.closest("[data-store-buy-del]");
+        if (delBuyItemBtn) {
+          const storeId = delBuyItemBtn.getAttribute("data-store-buy-del");
+          const itemId = delBuyItemBtn.getAttribute("data-buy-item-id");
+          const arr = getStoreBuyItems(storeId);
+          state.storeBuyList[storeId] = arr.filter(it => it.id !== itemId);
+          saveState();
+          renderItems();
+          updateSummaryBar();
           return;
         }
 
@@ -2433,7 +3294,7 @@
         const deleteBtn = e.target.closest("[data-delete-product]");
         if (deleteBtn) {
           const id = deleteBtn.getAttribute("data-delete-product");
-          const item = PRODUCTS.find(x => x.id === id);
+          const item = getAllProducts().find(x => x.id === id);
           state.deleted[id] = true;
           saveState();
           closeModal("detailModal");
@@ -2491,7 +3352,7 @@
         }
       });
 
-      // Checkbox change delegation (bought & cat visited)
+      // Checkbox change delegation (bought, cat visited, store buy-list)
       document.body.addEventListener("change", (e) => {
         const boughtChk = e.target.closest("[data-toggle-bought]");
         if (boughtChk) {
@@ -2508,13 +3369,27 @@
           state.visitedCats[id] = catChk.checked;
           saveState();
           renderItems();
+          return;
+        }
+        const storeBuyChk = e.target.closest("[data-store-buy-toggle]");
+        if (storeBuyChk) {
+          const storeId = storeBuyChk.getAttribute("data-store-buy-toggle");
+          const itemId = storeBuyChk.getAttribute("data-buy-item-id");
+          const arr = getStoreBuyItems(storeId);
+          const target = arr.find(it => it.id === itemId);
+          if (target) {
+            target.bought = storeBuyChk.checked;
+            saveState();
+            renderItems();
+            updateSummaryBar();
+          }
         }
       });
 
       // Escape key closes open modals
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
-          ["detailModal", "staffModal", "budgetModal", "converterModal", "guideModal"].forEach(closeModal);
+          ["addItemModal", "detailModal", "staffModal", "budgetModal", "converterModal", "guideModal"].forEach(closeModal);
         }
       });
     });
