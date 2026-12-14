@@ -96,9 +96,14 @@
           <span class="hidden sm:inline">匯率換算</span>
           <span id="headerRateBadge" class="text-[11px] text-lime-300 font-mono whitespace-nowrap">1 MOP=163.4 KRW</span>
         </button>
-        <button id="btnOpenGuide" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-100 transition">
+        <button id="btnOpenSync" type="button" class="relative inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-100 transition" title="跨裝置雲端同步">
+          <svg id="syncHeaderIcon" class="w-4 h-4 text-sky-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          <span id="syncHeaderLabel" class="hidden md:inline text-xs">同步</span>
+          <span id="syncHeaderDot" class="hidden w-2 h-2 rounded-full bg-emerald-400"></span>
+        </button>
+        <button id="btnOpenGuide" type="button" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-100 transition">
           <svg class="w-4 h-4 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-          <span class="hidden xs:inline sm:inline">備註</span>
+          <span class="hidden sm:inline">備註</span>
         </button>
       </div>
     </div>
@@ -635,6 +640,88 @@
             <button type="submit" id="csSubmitBtn" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition">加入店舖清單</button>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Modal -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
+    <div class="bg-white w-full sm:max-w-lg max-h-[90vh] rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/80">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">☁️</span>
+          <h2 class="text-base font-bold text-slate-900">跨裝置自動雲端同步</h2>
+        </div>
+        <button type="button" data-close-modal="syncModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition" aria-label="關閉">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <!-- Setup Panel (Disconnected) -->
+        <div id="syncSetupPanel" class="space-y-3.5">
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            用你現有嘅免費 <strong>GitHub 帳號</strong> 建立私密雲端空間（Secret Gist），<strong>完全免費、免信用卡</strong>。之後喺任何手機／電腦新增商品、店舖或打勾「已買」，全部裝置都會自動同步！
+          </p>
+
+          <ol class="list-decimal list-inside space-y-2 text-xs text-slate-700 bg-sky-50/70 border border-sky-200 rounded-2xl p-3.5 leading-relaxed">
+            <li>
+              按呢條連結前往 GitHub（已自動勾好只需 <code class="font-mono bg-white px-1 rounded border border-sky-200">gist</code> 權限）：<br />
+              <a href="https://github.com/settings/tokens/new?description=KoreaShoppingSync&scopes=gist" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">🔗 去 GitHub 拎免費同步 Token ↗</a>
+            </li>
+            <li>碌落最底按綠色 <strong>Generate token</strong> → 複製條 <code class="font-mono bg-white px-1 rounded border border-sky-200">ghp_...</code></li>
+            <li>貼落下面按 <strong>「☁️ 啟用自動雲端同步」</strong> 就搞掂！（如果之前另一部機已經開咗，系統會自動認返同一個雲端清單）</li>
+          </ol>
+
+          <div class="space-y-2">
+            <label for="syncTokenInput" class="block text-xs font-bold text-slate-700">GitHub 同步 Token（只儲存在本機瀏覽器）</label>
+            <div class="flex items-center gap-1.5">
+              <input id="syncTokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="貼上 ghp_... 或 github_pat_..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+              <button type="button" id="btnToggleSyncTokenVis" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-600">顯示</button>
+            </div>
+            <button type="button" id="btnConnectSync" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-sm font-bold shadow-sm transition">☁️ 啟用自動雲端同步</button>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 leading-relaxed">
+            <strong>💡 已經喺另一部手機開咗同步？</strong><br />
+            唔使再做上面步驟！喺第一部機按「📲 複製一鍵同步連結」傳過嚟，撳一下條連結就會自動同步好。
+          </div>
+        </div>
+
+        <!-- Connected Panel -->
+        <div id="syncConnectedPanel" class="hidden space-y-3.5">
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-extrabold text-emerald-900">✅ 自動雲端同步運作中</span>
+              <span id="syncConnectedOwner" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200"></span>
+            </div>
+            <p id="syncLastTimeText" class="text-xs text-emerald-800/90">最後同步：剛剛</p>
+            <p class="text-[11px] text-emerald-700/90">每次新增商品／店舖、改價錢或打勾「已買」都會自動上傳；打開或切換返網頁亦會自動拉取最新進度。</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" id="btnSyncNow" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs sm:text-sm font-bold shadow-sm transition">🔄 立即同步最新資料</button>
+            <button type="button" id="btnCopySyncLink" class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">📲 複製一鍵同步連結</button>
+          </div>
+
+          <div class="rounded-xl bg-sky-50/70 border border-sky-200 p-3 space-y-2 text-xs text-slate-700">
+            <p class="leading-relaxed">
+              <strong>點樣同步去 iPad／電腦／同行朋友部手機？</strong><br />
+              按上面 <strong>「📲 複製一鍵同步連結」</strong> 傳畀對方（或自己 WhatsApp／WeChat），對方一撳開網址就會自動連上同一個清單，以後兩邊即時同步！
+            </p>
+            <label class="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer select-none pt-1 border-t border-sky-200/70">
+              <input id="syncIncludeAiKey" type="checkbox" class="w-3.5 h-3.5 rounded text-sky-600 focus:ring-sky-500" />
+              <span>一併把本機 AI 識圖 Key 帶入同步連結（方便自己第二部機直接用 AI 識圖）</span>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <span id="syncGistIdHint" class="text-[11px] text-slate-400 font-mono truncate"></span>
+            <button type="button" id="btnDisconnectSync" class="shrink-0 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">中斷此裝置同步</button>
+          </div>
+        </div>
+
+        <div id="syncModalStatus" class="hidden rounded-xl px-3 py-2 text-xs leading-relaxed"></div>
       </div>
     </div>
   </div>
@@ -1916,30 +2003,470 @@
           if (Array.isArray(parsed.customStores)) state.customStores = parsed.customStores;
           if (parsed.deletedStores && typeof parsed.deletedStores === "object") state.deletedStores = parsed.deletedStores;
           if (parsed.storeBuyList && typeof parsed.storeBuyList === "object") state.storeBuyList = parsed.storeBuyList;
+          if (typeof parsed.updatedAt === "number") state.updatedAt = parsed.updatedAt;
         }
       } catch (e) {
         // Ignore storage error in restricted sandbox
       }
     }
 
-    function saveState() {
+    function buildSyncPayload() {
+      return {
+        version: 2,
+        updatedAt: state.updatedAt || Date.now(),
+        rate: state.rate,
+        useLatestPrice: state.useLatestPrice,
+        bought: state.bought,
+        qty: state.qty,
+        starred: state.starred,
+        deleted: state.deleted,
+        visitedCats: state.visitedCats,
+        customProducts: state.customProducts,
+        customStores: state.customStores,
+        deletedStores: state.deletedStores,
+        storeBuyList: state.storeBuyList
+      };
+    }
+
+    function saveState(opts) {
+      const skipCloud = !!(opts && opts.skipCloud);
+      if (!skipCloud) {
+        state.updatedAt = Date.now();
+      }
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          rate: state.rate,
-          useLatestPrice: state.useLatestPrice,
-          bought: state.bought,
-          qty: state.qty,
-          starred: state.starred,
-          deleted: state.deleted,
-          visitedCats: state.visitedCats,
-          customProducts: state.customProducts,
-          customStores: state.customStores,
-          deletedStores: state.deletedStores,
-          storeBuyList: state.storeBuyList
-        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSyncPayload()));
       } catch (e) {
         showToast("儲存空間不足，請試下減少或移除較大相片");
       }
+      if (!skipCloud) {
+        scheduleCloudPush();
+      }
+    }
+
+    // Cross-Device Automatic Cloud Sync (GitHub Secret Gist)
+    const CLOUD_SYNC_STORAGE = "kr_shopping_cloud_sync_v1";
+    const CLOUD_SYNC_FILENAME = "kr-shopping-sync.json";
+    let cloudPushTimer = null;
+    let cloudSyncInFlight = false;
+    let lastCloudPullAttempt = 0;
+
+    function getSyncConfig() {
+      try {
+        const raw = localStorage.getItem(CLOUD_SYNC_STORAGE);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.token && parsed.gistId) return parsed;
+        return null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setSyncConfig(cfg) {
+      try {
+        if (cfg && cfg.token && cfg.gistId) {
+          localStorage.setItem(CLOUD_SYNC_STORAGE, JSON.stringify(cfg));
+        } else {
+          localStorage.removeItem(CLOUD_SYNC_STORAGE);
+        }
+      } catch (e) {}
+      refreshSyncUi();
+    }
+
+    function setSyncModalStatus(type, msg) {
+      const el = document.getElementById("syncModalStatus");
+      if (!el) return;
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+        return;
+      }
+      el.classList.remove("hidden");
+      const styles = {
+        loading: "bg-sky-50 border border-sky-200 text-sky-800",
+        success: "bg-emerald-50 border border-emerald-200 text-emerald-800",
+        warn: "bg-amber-50 border border-amber-200 text-amber-800",
+        error: "bg-rose-50 border border-rose-200 text-rose-800"
+      };
+      el.className = `rounded-xl px-3 py-2 text-xs leading-relaxed ${styles[type] || styles.loading}`;
+      el.textContent = msg;
+    }
+
+    function setHeaderSyncIndicator(mode) {
+      const dot = document.getElementById("syncHeaderDot");
+      const label = document.getElementById("syncHeaderLabel");
+      const icon = document.getElementById("syncHeaderIcon");
+      if (!dot || !label || !icon) return;
+      const cfg = getSyncConfig();
+      if (!cfg) {
+        dot.classList.add("hidden");
+        label.textContent = "同步";
+        icon.className = "w-4 h-4 text-sky-300 shrink-0";
+        return;
+      }
+      dot.classList.remove("hidden");
+      if (mode === "syncing") {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+        label.textContent = "同步中";
+        icon.className = "w-4 h-4 text-amber-300 shrink-0";
+      } else if (mode === "error") {
+        dot.className = "w-2 h-2 rounded-full bg-rose-400";
+        label.textContent = "同步異常";
+        icon.className = "w-4 h-4 text-rose-300 shrink-0";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        label.textContent = "已同步";
+        icon.className = "w-4 h-4 text-emerald-400 shrink-0";
+      }
+    }
+
+    function formatSyncTime(ts) {
+      if (!ts) return "未同步";
+      try {
+        const d = new Date(ts);
+        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      } catch (e) {
+        return "剛剛";
+      }
+    }
+
+    function refreshSyncUi() {
+      const cfg = getSyncConfig();
+      const setupPanel = document.getElementById("syncSetupPanel");
+      const connPanel = document.getElementById("syncConnectedPanel");
+      if (!setupPanel || !connPanel) return;
+      if (cfg) {
+        setupPanel.classList.add("hidden");
+        connPanel.classList.remove("hidden");
+        document.getElementById("syncConnectedOwner").textContent = cfg.owner ? `@${cfg.owner}` : "GitHub Gist";
+        document.getElementById("syncLastTimeText").textContent = `最後同步：${formatSyncTime(cfg.lastSyncAt || state.updatedAt)}`;
+        document.getElementById("syncGistIdHint").textContent = `Gist: ${cfg.gistId.slice(0, 10)}…`;
+        setHeaderSyncIndicator("synced");
+      } else {
+        setupPanel.classList.remove("hidden");
+        connPanel.classList.add("hidden");
+        setHeaderSyncIndicator("idle");
+      }
+    }
+
+    function mergeById(primaryArr, secondaryArr, deletedMap) {
+      const map = new Map();
+      (Array.isArray(primaryArr) ? primaryArr : []).forEach(item => {
+        if (item && item.id && !(deletedMap && deletedMap[item.id])) map.set(item.id, item);
+      });
+      (Array.isArray(secondaryArr) ? secondaryArr : []).forEach(item => {
+        if (item && item.id && !(deletedMap && deletedMap[item.id]) && !map.has(item.id)) map.set(item.id, item);
+      });
+      return Array.from(map.values());
+    }
+
+    function mergeCloudAndLocalState(cloud, local) {
+      const c = cloud && typeof cloud === "object" ? cloud : {};
+      const l = local && typeof local === "object" ? local : {};
+      const cloudNewer = (Number(c.updatedAt) || 0) >= (Number(l.updatedAt) || 0);
+      const primary = cloudNewer ? c : l;
+      const secondary = cloudNewer ? l : c;
+
+      const deleted = Object.assign({}, secondary.deleted || {}, primary.deleted || {});
+      const deletedStores = Object.assign({}, secondary.deletedStores || {}, primary.deletedStores || {});
+      const storeBuyList = {};
+      const allStoreIds = new Set([
+        ...Object.keys(secondary.storeBuyList || {}),
+        ...Object.keys(primary.storeBuyList || {})
+      ]);
+      allStoreIds.forEach(sid => {
+        const pList = Array.isArray((primary.storeBuyList || {})[sid]) ? primary.storeBuyList[sid] : [];
+        const sList = Array.isArray((secondary.storeBuyList || {})[sid]) ? secondary.storeBuyList[sid] : [];
+        storeBuyList[sid] = mergeById(pList, sList, null);
+      });
+
+      return {
+        version: 2,
+        updatedAt: Math.max(Number(c.updatedAt) || 0, Number(l.updatedAt) || 0, Date.now()),
+        rate: (typeof primary.rate === "number" && primary.rate > 0) ? primary.rate : ((typeof secondary.rate === "number" && secondary.rate > 0) ? secondary.rate : DEFAULT_RATE),
+        useLatestPrice: typeof primary.useLatestPrice === "boolean" ? primary.useLatestPrice : (typeof secondary.useLatestPrice === "boolean" ? secondary.useLatestPrice : true),
+        bought: Object.assign({}, secondary.bought || {}, primary.bought || {}),
+        qty: Object.assign({}, secondary.qty || {}, primary.qty || {}),
+        starred: Object.assign({}, secondary.starred || {}, primary.starred || {}),
+        deleted,
+        visitedCats: Object.assign({}, secondary.visitedCats || {}, primary.visitedCats || {}),
+        customProducts: mergeById(primary.customProducts, secondary.customProducts, deleted),
+        customStores: mergeById(primary.customStores, secondary.customStores, deletedStores),
+        deletedStores,
+        storeBuyList
+      };
+    }
+
+    function applyStateObject(data) {
+      if (!data || typeof data !== "object") return;
+      if (typeof data.rate === "number" && data.rate > 0) state.rate = data.rate;
+      if (typeof data.useLatestPrice === "boolean") state.useLatestPrice = data.useLatestPrice;
+      if (data.bought && typeof data.bought === "object") state.bought = data.bought;
+      if (data.qty && typeof data.qty === "object") state.qty = data.qty;
+      if (data.starred && typeof data.starred === "object") state.starred = data.starred;
+      if (data.deleted && typeof data.deleted === "object") state.deleted = data.deleted;
+      if (data.visitedCats && typeof data.visitedCats === "object") state.visitedCats = data.visitedCats;
+      if (Array.isArray(data.customProducts)) state.customProducts = data.customProducts;
+      if (Array.isArray(data.customStores)) state.customStores = data.customStores;
+      if (data.deletedStores && typeof data.deletedStores === "object") state.deletedStores = data.deletedStores;
+      if (data.storeBuyList && typeof data.storeBuyList === "object") state.storeBuyList = data.storeBuyList;
+      if (typeof data.updatedAt === "number") state.updatedAt = data.updatedAt;
+      const rateEl = document.getElementById("rateInput");
+      if (rateEl) rateEl.value = (1 / state.rate).toFixed(2);
+      const toggleEl = document.getElementById("toggleLatestPrice");
+      if (toggleEl) toggleEl.checked = state.useLatestPrice;
+    }
+
+    async function githubGistFetch(url, token, opts) {
+      const res = await fetch(url, Object.assign({
+        cache: "no-store",
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        }
+      }, opts || {}));
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = (json && json.message) ? json.message : `HTTP ${res.status}`;
+        const err = new Error(msg);
+        err.status = res.status;
+        throw err;
+      }
+      return json;
+    }
+
+    async function readGistSyncFile(gistObj) {
+      const file = gistObj && gistObj.files && gistObj.files[CLOUD_SYNC_FILENAME];
+      if (!file) return null;
+      let rawText = file.content || "";
+      if (file.truncated && file.raw_url) {
+        const rawRes = await fetch(file.raw_url, { cache: "no-store" });
+        if (rawRes.ok) rawText = await rawRes.text();
+      }
+      if (!rawText.trim()) return null;
+      return JSON.parse(rawText);
+    }
+
+    async function pushStateToCloud(opts) {
+      const cfg = getSyncConfig();
+      if (!cfg) return false;
+      const silent = !!(opts && opts.silent);
+      if (cloudSyncInFlight) return false;
+      cloudSyncInFlight = true;
+      setHeaderSyncIndicator("syncing");
+      try {
+        // Check remote first so we never overwrite another device's newer edits
+        const remoteGist = await githubGistFetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, cfg.token);
+        const remoteData = await readGistSyncFile(remoteGist);
+        let payloadToPush = buildSyncPayload();
+        if (remoteData && Number(remoteData.updatedAt || 0) > Number(cfg.lastSyncAt || 0)) {
+          payloadToPush = mergeCloudAndLocalState(remoteData, payloadToPush);
+          applyStateObject(payloadToPush);
+          saveState({ skipCloud: true });
+          renderAll();
+        }
+        await githubGistFetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, cfg.token, {
+          method: "PATCH",
+          body: JSON.stringify({
+            files: {
+              [CLOUD_SYNC_FILENAME]: { content: JSON.stringify(payloadToPush) }
+            }
+          })
+        });
+        cfg.lastSyncAt = payloadToPush.updatedAt || Date.now();
+        setSyncConfig(cfg);
+        setHeaderSyncIndicator("synced");
+        return true;
+      } catch (err) {
+        setHeaderSyncIndicator("error");
+        if (!silent) {
+          setSyncModalStatus("error", `⚠️ 上傳雲端失敗：${err.message || "請檢查網絡或 Token"}`);
+        }
+        return false;
+      } finally {
+        cloudSyncInFlight = false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!getSyncConfig()) return;
+      clearTimeout(cloudPushTimer);
+      setHeaderSyncIndicator("syncing");
+      cloudPushTimer = setTimeout(() => {
+        pushStateToCloud({ silent: true });
+      }, 1200);
+    }
+
+    async function pullFromCloud(opts) {
+      const cfg = getSyncConfig();
+      if (!cfg) return false;
+      const silent = !!(opts && opts.silent);
+      const force = !!(opts && opts.force);
+      const now = Date.now();
+      if (!force && (cloudSyncInFlight || now - lastCloudPullAttempt < 5000)) return false;
+      lastCloudPullAttempt = now;
+      cloudSyncInFlight = true;
+      setHeaderSyncIndicator("syncing");
+      try {
+        const remoteGist = await githubGistFetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, cfg.token);
+        const remoteData = await readGistSyncFile(remoteGist);
+        const remoteTs = Number((remoteData && remoteData.updatedAt) || 0);
+        const localTs = Number(state.updatedAt || 0);
+
+        if (remoteData && remoteTs > localTs) {
+          // If local never synced before and has custom items, merge instead of clobbering
+          const finalData = (!cfg.lastSyncAt && (state.customProducts.length || state.customStores.length))
+            ? mergeCloudAndLocalState(remoteData, buildSyncPayload())
+            : remoteData;
+          applyStateObject(finalData);
+          saveState({ skipCloud: true });
+          renderAll();
+          if (!silent) showToast("☁️ 已拉取最新雲端清單！");
+        } else if (localTs > remoteTs && (state.customProducts.length || state.customStores.length || Object.keys(state.bought).length)) {
+          // Local is newer -> push up
+          await githubGistFetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, cfg.token, {
+            method: "PATCH",
+            body: JSON.stringify({
+              files: { [CLOUD_SYNC_FILENAME]: { content: JSON.stringify(buildSyncPayload()) } }
+            })
+          });
+          if (!silent) showToast("☁️ 已將最新進度同步至雲端！");
+        } else if (!silent) {
+          showToast("☁️ 已經係最新進度！");
+        }
+        cfg.lastSyncAt = Math.max(remoteTs, localTs, Date.now());
+        if (remoteGist && remoteGist.owner && remoteGist.owner.login) {
+          cfg.owner = remoteGist.owner.login;
+        }
+        setSyncConfig(cfg);
+        setHeaderSyncIndicator("synced");
+        return true;
+      } catch (err) {
+        setHeaderSyncIndicator("error");
+        if (!silent) {
+          setSyncModalStatus("error", `⚠️ 同步失敗：${err.message || "請檢查網絡或 Token"}`);
+        }
+        return false;
+      } finally {
+        cloudSyncInFlight = false;
+      }
+    }
+
+    async function connectCloudSync(rawToken) {
+      const token = String(rawToken || "").trim();
+      if (!token) {
+        setSyncModalStatus("warn", "請先貼上 GitHub 同步 Token（ghp_...）");
+        return;
+      }
+      const btn = document.getElementById("btnConnectSync");
+      btn.disabled = true;
+      btn.textContent = "⏳ 正在連接 GitHub 雲端空間…";
+      setSyncModalStatus("loading", "正在驗證 Token 並尋找／建立你的私密雲端清單…");
+      try {
+        const gists = await githubGistFetch("https://api.github.com/gists?per_page=50", token);
+        const existing = Array.isArray(gists) && gists.find(g => g && g.files && g.files[CLOUD_SYNC_FILENAME]);
+        let gistId = "";
+        let owner = "";
+
+        if (existing) {
+          gistId = existing.id;
+          owner = (existing.owner && existing.owner.login) || "";
+          const fullGist = await githubGistFetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, token);
+          const remoteData = await readGistSyncFile(fullGist);
+          const merged = mergeCloudAndLocalState(remoteData, buildSyncPayload());
+          applyStateObject(merged);
+          saveState({ skipCloud: true });
+          await githubGistFetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, token, {
+            method: "PATCH",
+            body: JSON.stringify({
+              files: { [CLOUD_SYNC_FILENAME]: { content: JSON.stringify(merged) } }
+            })
+          });
+          setSyncConfig({ token, gistId, owner, lastSyncAt: merged.updatedAt });
+          renderAll();
+          setSyncModalStatus("success", "✅ 已自動連結你之前嘅雲端清單並完成合併同步！");
+          showToast("☁️ 已啟用跨裝置雲端同步！");
+        } else {
+          const initialPayload = buildSyncPayload();
+          const created = await githubGistFetch("https://api.github.com/gists", token, {
+            method: "POST",
+            body: JSON.stringify({
+              description: "韓國購物清單 雲端同步資料 (Korea Shopping List Sync)",
+              public: false,
+              files: {
+                [CLOUD_SYNC_FILENAME]: { content: JSON.stringify(initialPayload) }
+              }
+            })
+          });
+          gistId = created.id;
+          owner = (created.owner && created.owner.login) || "";
+          setSyncConfig({ token, gistId, owner, lastSyncAt: initialPayload.updatedAt });
+          setSyncModalStatus("success", "✅ 已建立私密雲端同步空間並上傳目前資料！按「📲 複製一鍵同步連結」就可以同步去其他手機／電腦。");
+          showToast("☁️ 跨裝置雲端同步已啟用！");
+        }
+      } catch (err) {
+        const hint = err.status === 401
+          ? "Token 無效或已過期，請重新產生一條勾選了 gist 權限的 Token。"
+          : (err.status === 403 || err.status === 404
+            ? "Token 未勾選「gist」權限，請按上面連結重新產生並確保有勾 gist。"
+            : (err.message || "連線失敗"));
+        setSyncModalStatus("error", `⚠️ 啟用失敗：${hint}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "☁️ 啟用自動雲端同步";
+      }
+    }
+
+    function encodeSyncPayloadBase64(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeSyncPayloadBase64(b64url) {
+      const pad = b64url.length % 4 ? "=".repeat(4 - (b64url.length % 4)) : "";
+      const b64 = b64url.replace(/-/g, "+").replace(/_/g, "/") + pad;
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function buildMagicSyncUrl(includeAiKey) {
+      const cfg = getSyncConfig();
+      if (!cfg) return "";
+      const bundle = { t: cfg.token, g: cfg.gistId, o: cfg.owner || "" };
+      if (includeAiKey) {
+        const aiKey = getGeminiApiKey();
+        if (aiKey) bundle.k = aiKey;
+      }
+      const base = location.href.split("#")[0];
+      return `${base}#krsync=${encodeSyncPayloadBase64(bundle)}`;
+    }
+
+    function consumeSyncHashFromUrl() {
+      const hash = String(location.hash || "");
+      const m = hash.match(/#krsync=([A-Za-z0-9\-_]+)/);
+      if (!m) return false;
+      try {
+        const bundle = decodeSyncPayloadBase64(m[1]);
+        if (bundle && bundle.t && bundle.g) {
+          setSyncConfig({ token: bundle.t, gistId: bundle.g, owner: bundle.o || "", lastSyncAt: 0 });
+          if (bundle.k && !getGeminiApiKey()) {
+            setGeminiApiKey(bundle.k);
+          }
+          if (history && history.replaceState) {
+            history.replaceState(null, "", location.pathname + location.search);
+          } else {
+            location.hash = "";
+          }
+          return true;
+        }
+      } catch (e) {}
+      return false;
     }
 
     function getEffectivePrice(p) {
@@ -3762,10 +4289,34 @@
     // Event Wiring
     document.addEventListener("DOMContentLoaded", () => {
       loadState();
+      const linkedFromUrl = consumeSyncHashFromUrl();
       document.getElementById("toggleLatestPrice").checked = state.useLatestPrice;
       document.getElementById("rateInput").value = (1 / state.rate).toFixed(2);
       syncConverterFromKrw();
       renderAll();
+      refreshSyncUi();
+
+      if (getSyncConfig()) {
+        pullFromCloud({ silent: !linkedFromUrl, force: linkedFromUrl }).then((ok) => {
+          if (linkedFromUrl && ok) {
+            showToast("☁️ 已自動連結雲端同步！所有裝置資料已同步");
+          }
+        });
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && getSyncConfig()) {
+          pullFromCloud({ silent: true });
+        }
+      });
+      window.addEventListener("focus", () => {
+        if (getSyncConfig()) pullFromCloud({ silent: true });
+      });
+      setInterval(() => {
+        if (document.visibilityState === "visible" && getSyncConfig() && !cloudSyncInFlight) {
+          pullFromCloud({ silent: true });
+        }
+      }, 30000);
 
       // Store tabs delegation
       document.getElementById("storeTabs").addEventListener("click", (e) => {
@@ -4076,6 +4627,47 @@
         syncConverterFromKrw();
         openModal("converterModal");
       });
+      document.getElementById("btnOpenSync").addEventListener("click", () => {
+        refreshSyncUi();
+        setSyncModalStatus("loading", "");
+        openModal("syncModal");
+      });
+      document.getElementById("btnToggleSyncTokenVis").addEventListener("click", () => {
+        const inp = document.getElementById("syncTokenInput");
+        const btn = document.getElementById("btnToggleSyncTokenVis");
+        const showing = inp.type === "text";
+        inp.type = showing ? "password" : "text";
+        btn.textContent = showing ? "顯示" : "隱藏";
+      });
+      document.getElementById("btnConnectSync").addEventListener("click", () => {
+        connectCloudSync(document.getElementById("syncTokenInput").value);
+      });
+      document.getElementById("btnSyncNow").addEventListener("click", async () => {
+        const btn = document.getElementById("btnSyncNow");
+        btn.disabled = true;
+        btn.textContent = "⏳ 同步中…";
+        setSyncModalStatus("loading", "正在與 GitHub 雲端雙向同步…");
+        const ok = await pullFromCloud({ silent: false, force: true });
+        if (ok) {
+          setSyncModalStatus("success", `✅ 同步完成！（${formatSyncTime(Date.now())}）`);
+        }
+        btn.disabled = false;
+        btn.textContent = "🔄 立即同步最新資料";
+      });
+      document.getElementById("btnCopySyncLink").addEventListener("click", () => {
+        const includeAi = document.getElementById("syncIncludeAiKey").checked;
+        const url = buildMagicSyncUrl(includeAi);
+        if (!url) return;
+        copyText(url, "一鍵同步連結");
+        setSyncModalStatus("success", "✅ 已複製一鍵同步連結！傳畀另一部手機／電腦／朋友，撳開就會自動同步（切勿公開貼上網）。");
+      });
+      document.getElementById("btnDisconnectSync").addEventListener("click", () => {
+        if (!confirm("確定中斷呢部裝置嘅雲端同步？（本機資料同雲端備份都會保留）")) return;
+        setSyncConfig(null);
+        document.getElementById("syncTokenInput").value = "";
+        setSyncModalStatus("warn", "已中斷此裝置嘅自動雲端同步。");
+        showToast("已中斷此裝置雲端同步");
+      });
       document.getElementById("btnOpenGuide").addEventListener("click", () => openModal("guideModal"));
       document.getElementById("btnOpenBudget").addEventListener("click", openBudgetModal);
 
@@ -4308,7 +4900,7 @@
       // Escape key closes open modals
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
-          ["addItemModal", "detailModal", "staffModal", "budgetModal", "converterModal", "guideModal"].forEach(closeModal);
+          ["syncModal", "addItemModal", "detailModal", "staffModal", "budgetModal", "converterModal", "guideModal"].forEach(closeModal);
         }
       });
     });
