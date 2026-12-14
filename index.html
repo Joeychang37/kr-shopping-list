@@ -35,11 +35,16 @@
     body {
       overflow-x: hidden;
       padding-bottom: 6.5rem;
-      background-color: var(--bg-canvas);
+      background-color: #faf8f5;
       background-image:
-        radial-gradient(ellipse 80% 45% at 15% -5%, rgba(217, 249, 157, 0.28), transparent 60%),
-        radial-gradient(ellipse 65% 40% at 92% 4%, rgba(254, 243, 199, 0.38), transparent 58%);
+        radial-gradient(ellipse 70% 48% at 8% -4%, rgba(167, 243, 208, 0.38), transparent 58%),
+        radial-gradient(ellipse 65% 45% at 92% 2%, rgba(254, 205, 211, 0.36), transparent 56%),
+        radial-gradient(ellipse 55% 40% at 50% 98%, rgba(254, 240, 138, 0.28), transparent 60%);
       background-attachment: fixed;
+    }
+    .seoul-top-ribbon {
+      height: 3.5px;
+      background: linear-gradient(90deg, #84cc16 0%, #14b8a6 35%, #f472b6 70%, #fb923c 100%);
     }
     .tnum {
       font-variant-numeric: tabular-nums;
@@ -137,39 +142,40 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-lime-200 selection:text-zinc-900">
 
-  <!-- Luminous Frosted Editorial Header -->
+  <!-- Luminous Frosted Editorial Header with Seoul Pastel Accent -->
   <header class="seoul-header sticky top-0 z-30">
+    <div class="seoul-top-ribbon w-full"></div>
     <div class="max-w-6xl mx-auto px-3.5 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2.5">
       <div class="min-w-0 flex items-center gap-2.5">
-        <span class="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-zinc-900 text-lime-300 font-extrabold text-xs tracking-wider shrink-0 shadow-sm">KR</span>
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-lime-500 text-white font-extrabold text-xs tracking-wider shrink-0 shadow-sm shadow-teal-500/25">KR</span>
         <div class="min-w-0">
           <h1 class="text-base sm:text-[18px] font-extrabold text-zinc-900 tracking-tight truncate leading-tight">韓國購物清單</h1>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="btnOpenAdd" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs sm:text-[13px] font-bold shadow-sm transition">
-          <svg class="w-3.5 h-3.5 text-lime-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 5v14M5 12h14"/></svg>
+        <button id="btnOpenAdd" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs sm:text-[13px] font-bold shadow-sm shadow-emerald-500/25 transition">
+          <svg class="w-3.5 h-3.5 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 5v14M5 12h14"/></svg>
           <span>新增</span>
         </button>
-        <button id="btnOpenConverter" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-white hover:bg-stone-50 border border-stone-200/90 text-xs font-semibold text-zinc-700 shadow-2xs transition">
-          <span class="w-1.5 h-1.5 rounded-full bg-lime-600 hidden sm:inline-block shrink-0"></span>
-          <span class="hidden sm:inline text-zinc-500 font-medium">匯率</span>
-          <span id="headerRateBadge" class="text-[11px] sm:text-xs font-bold text-zinc-900 tnum whitespace-nowrap">1 MOP=163.4 KRW</span>
+        <button id="btnOpenConverter" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-lime-50/90 hover:bg-lime-100/80 border border-lime-200/90 text-xs font-semibold text-lime-900 shadow-2xs transition">
+          <span class="w-1.5 h-1.5 rounded-full bg-lime-500 hidden sm:inline-block shrink-0"></span>
+          <span class="hidden sm:inline text-lime-700 font-semibold">匯率</span>
+          <span id="headerRateBadge" class="text-[11px] sm:text-xs font-extrabold text-lime-950 tnum whitespace-nowrap">1 MOP=163.4 KRW</span>
         </button>
-        <button id="btnOpenSync" type="button" class="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-white hover:bg-stone-50 border border-stone-200/90 text-xs font-semibold text-zinc-700 shadow-2xs transition" title="跨裝置雲端同步">
+        <button id="btnOpenSync" type="button" class="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-sky-50/90 hover:bg-sky-100/80 border border-sky-200/90 text-xs font-semibold text-sky-900 shadow-2xs transition" title="跨裝置雲端同步">
           <svg id="syncHeaderIcon" class="w-4 h-4 text-sky-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
-          <span id="syncHeaderLabel" class="hidden md:inline text-xs font-semibold">同步</span>
+          <span id="syncHeaderLabel" class="hidden md:inline text-xs font-bold">同步</span>
           <span id="syncHeaderDot" class="hidden w-2 h-2 rounded-full bg-emerald-500"></span>
         </button>
-        <button id="btnOpenGuide" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-white hover:bg-stone-50 border border-stone-200/90 text-xs font-semibold text-zinc-700 shadow-2xs transition" title="備註與查核說明">
+        <button id="btnOpenGuide" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-amber-50/90 hover:bg-amber-100/80 border border-amber-200/90 text-xs font-semibold text-amber-900 shadow-2xs transition" title="備註與查核說明">
           <svg class="w-4 h-4 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-          <span class="hidden sm:inline">備註</span>
+          <span class="hidden sm:inline font-bold">備註</span>
         </button>
       </div>
     </div>
 
-    <!-- Store Category Rail -->
+    <!-- Colorful Pastel Store Category Rail -->
     <div class="seoul-tab-rail">
       <div class="max-w-6xl mx-auto px-3 sm:px-5">
         <nav id="storeTabs" class="flex items-center gap-1.5 py-2.5 overflow-x-auto no-scrollbar" aria-label="商店分類">
@@ -182,21 +188,21 @@
   <!-- Main Content -->
   <main class="max-w-6xl mx-auto px-3.5 sm:px-5 pt-4 sm:pt-5">
 
-    <!-- Refined Editorial Notice Strip (Collapsible) -->
-    <div id="topBanner" class="mb-4 rounded-2xl bg-white/90 border border-stone-200/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs sm:text-[13px] text-stone-600 shadow-2xs">
+    <!-- Warm Pastel Editorial Notice Strip (Collapsible) -->
+    <div id="topBanner" class="mb-4 rounded-2xl bg-gradient-to-r from-lime-50/95 via-amber-50/90 to-rose-50/85 border border-amber-200/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs sm:text-[13px] text-amber-950/80 shadow-2xs">
       <div class="flex items-start gap-2.5">
-        <span class="mt-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-lime-100 text-lime-800 text-[11px] font-extrabold shrink-0">✦</span>
+        <span class="mt-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-gradient-to-br from-lime-500 to-emerald-500 text-white text-[11px] font-extrabold shrink-0 shadow-2xs">✦</span>
         <div class="leading-relaxed">
-          <span class="font-bold text-zinc-900">Olive Young Awards WEEK：12/18 – 12/24</span>
-          <span class="text-stone-500"> · 得獎商品可能有額外優惠，12/10 查核有 5 件調價，到店以當日標價為準。</span>
+          <span class="font-extrabold text-emerald-950">Olive Young Awards WEEK：12/18 – 12/24</span>
+          <span class="text-stone-600"> · 得獎商品可能有額外優惠，12/10 查核有 5 件調價，到店以當日標價為準。</span>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-[#F6F4EF] hover:bg-stone-200/60 px-3 py-1.5 rounded-full border border-stone-200/80 text-xs font-semibold text-zinc-700 transition">
-          <input id="toggleLatestPrice" type="checkbox" class="rounded accent-lime-700 focus:ring-lime-500" checked />
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-white/90 hover:bg-white px-3 py-1.5 rounded-full border border-lime-200/90 text-xs font-bold text-lime-900 shadow-2xs transition">
+          <input id="toggleLatestPrice" type="checkbox" class="rounded accent-emerald-600 focus:ring-emerald-500" checked />
           <span>套用 12/10 變動價</span>
         </label>
-        <button id="btnDismissBanner" type="button" class="text-stone-400 hover:text-zinc-700 hover:bg-stone-100 p-1.5 rounded-full transition" aria-label="關閉提醒">
+        <button id="btnDismissBanner" type="button" class="text-stone-400 hover:text-rose-600 hover:bg-white/80 p-1.5 rounded-full transition" aria-label="關閉提醒">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -207,22 +213,22 @@
       <div class="flex flex-col md:flex-row gap-2.5">
         <!-- Search input -->
         <div class="relative flex-1">
-          <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="searchInput" type="search" placeholder="搜尋中文名、韓文名、品牌或功用（如：保濕、黑眼圈、PDRN、止痛）..." class="w-full pl-10 pr-9 py-2.5 rounded-full border border-stone-200/80 bg-[#F6F4EF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 text-sm text-zinc-900 placeholder:text-stone-400 transition" />
-          <button id="btnClearSearch" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-zinc-700 p-0.5 rounded-full" aria-label="清除搜尋">
+          <svg class="w-4 h-4 text-teal-600/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" type="search" placeholder="搜尋中文名、韓文名、品牌或功用（如：保濕、黑眼圈、PDRN、止痛）..." class="w-full pl-10 pr-9 py-2.5 rounded-full border border-teal-200/70 bg-teal-50/35 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-400 text-sm text-zinc-900 placeholder:text-stone-400 transition" />
+          <button id="btnClearSearch" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-rose-600 p-0.5 rounded-full" aria-label="清除搜尋">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>
 
         <!-- Status & Sort -->
         <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-          <select id="statusFilter" aria-label="購買狀態篩選" class="px-3.5 py-2.5 rounded-full border border-stone-200/90 bg-[#F6F4EF] hover:bg-stone-100 text-xs sm:text-sm font-semibold text-zinc-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10 transition cursor-pointer">
+          <select id="statusFilter" aria-label="購買狀態篩選" class="px-3.5 py-2.5 rounded-full border border-rose-200/75 bg-rose-50/45 hover:bg-rose-50 text-xs sm:text-sm font-semibold text-rose-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 transition cursor-pointer">
             <option value="all">全部狀態</option>
             <option value="unbought">未買</option>
             <option value="bought">已買</option>
             <option value="starred">必買（星標）</option>
           </select>
-          <select id="sortSelect" aria-label="排序方式" class="px-3.5 py-2.5 rounded-full border border-stone-200/90 bg-[#F6F4EF] hover:bg-stone-100 text-xs sm:text-sm font-semibold text-zinc-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10 transition cursor-pointer">
+          <select id="sortSelect" aria-label="排序方式" class="px-3.5 py-2.5 rounded-full border border-amber-200/80 bg-amber-50/50 hover:bg-amber-50 text-xs sm:text-sm font-semibold text-amber-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition cursor-pointer">
             <option value="default">預設清單順序</option>
             <option value="unbought-first">未買優先</option>
             <option value="price-asc">價錢：低 → 高</option>
@@ -269,38 +275,38 @@
   <!-- Floating Frosted Glass Budget Dock -->
   <footer class="fixed bottom-0 sm:bottom-3 inset-x-0 z-30 pointer-events-none px-0 sm:px-4">
     <div class="seoul-dock pointer-events-auto max-w-5xl mx-auto sm:rounded-[22px] overflow-hidden">
-      <!-- Subtle Live Shopping Progress Line -->
-      <div class="h-1 w-full bg-stone-100">
-        <div id="barProgressFill" class="h-full bg-lime-600 transition-all duration-300 ease-out" style="width: 0%"></div>
+      <!-- Colorful Live Shopping Progress Line -->
+      <div class="h-1.5 w-full bg-gradient-to-r from-lime-100 via-teal-100 to-rose-100">
+        <div id="barProgressFill" class="h-full bg-gradient-to-r from-lime-500 via-emerald-500 to-teal-500 transition-all duration-300 ease-out" style="width: 0%"></div>
       </div>
       <div class="px-4 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3.5 sm:gap-6 min-w-0">
           <div>
-            <div class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-stone-400">已買進度</div>
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-teal-700/80">已買進度</div>
             <div class="text-sm sm:text-base font-extrabold text-zinc-900 tnum">
-              <span id="barBoughtCount">0</span><span class="text-stone-400 font-medium text-xs sm:text-sm"> / <span id="barTotalCount">36</span> 件</span>
+              <span id="barBoughtCount" class="text-teal-700">0</span><span class="text-stone-400 font-medium text-xs sm:text-sm"> / <span id="barTotalCount">36</span> 件</span>
             </div>
           </div>
           <div class="h-7 w-px bg-stone-200/80"></div>
           <div class="min-w-0">
-            <div class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-stone-400">已買合計</div>
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-emerald-700/80">已買合計</div>
             <div class="flex items-baseline gap-1.5 flex-wrap tnum">
-              <span id="barBoughtMop" class="text-sm sm:text-[17px] font-extrabold text-lime-700">0.0 MOP</span>
+              <span id="barBoughtMop" class="text-sm sm:text-[17px] font-extrabold text-emerald-600">0.0 MOP</span>
               <span id="barBoughtKrw" class="text-xs text-stone-400 font-medium">(0원)</span>
             </div>
           </div>
           <div class="hidden md:block h-7 w-px bg-stone-200/80"></div>
           <div class="hidden md:block">
-            <div class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-stone-400">全清單預估</div>
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-amber-700/80">全清單預估</div>
             <div class="flex items-baseline gap-1.5 tnum">
-              <span id="barAllMop" class="text-sm font-bold text-zinc-700">0.0 MOP</span>
+              <span id="barAllMop" class="text-sm font-bold text-amber-800">0.0 MOP</span>
               <span id="barAllKrw" class="text-xs text-stone-400">(0원)</span>
             </div>
           </div>
         </div>
 
-        <button id="btnOpenBudget" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-          <svg class="w-4 h-4 text-lime-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <button id="btnOpenBudget" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white text-xs sm:text-sm font-bold shadow-sm shadow-rose-500/25 transition">
+          <svg class="w-4 h-4 text-rose-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
           <span>預算明細</span>
         </button>
       </div>
@@ -3632,18 +3638,18 @@
 ];
 
     const STORE_META = {
-      all: { label: "全部店舖", color: "bg-zinc-900 text-white" },
-      oliveyoung: { label: "Olive Young", color: "bg-lime-700 text-white" },
-      daiso: { label: "Daiso", color: "bg-red-600 text-white" },
-      pharmacy: { label: "藥局 약국", color: "bg-teal-700 text-white" },
-      popup: { label: "IG 快閃", color: "bg-fuchsia-700 text-white" },
-      other: { label: "其他商店", color: "bg-violet-700 text-white" },
-      myeongdong: { label: "明洞", color: "bg-rose-600 text-white" },
-      seongsu: { label: "聖水洞", color: "bg-sky-700 text-white" },
-      hongdae: { label: "弘大", color: "bg-orange-600 text-white" },
-      cats: { label: "首爾貓用品店", color: "bg-amber-600 text-white" },
-      otherStores: { label: "其他店舖", color: "bg-indigo-700 text-white" },
-      brandCompare: { label: "📊 品牌對比", color: "bg-emerald-600 text-white" }
+      all: { label: "全部店舖", color: "bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-rose-500/20", idle: "bg-rose-50/85 text-rose-800 border-rose-200/80 hover:bg-rose-100/80" },
+      oliveyoung: { label: "Olive Young", color: "bg-gradient-to-r from-lime-600 to-emerald-600 text-white shadow-lime-500/20", idle: "bg-lime-50/90 text-lime-800 border-lime-200/80 hover:bg-lime-100/80" },
+      daiso: { label: "Daiso", color: "bg-gradient-to-r from-red-500 to-rose-500 text-white shadow-red-500/20", idle: "bg-red-50/85 text-red-700 border-red-200/80 hover:bg-red-100/80" },
+      pharmacy: { label: "藥局 약국", color: "bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-teal-500/20", idle: "bg-teal-50/90 text-teal-800 border-teal-200/80 hover:bg-teal-100/80" },
+      popup: { label: "IG 快閃", color: "bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white shadow-fuchsia-500/20", idle: "bg-fuchsia-50/85 text-fuchsia-800 border-fuchsia-200/80 hover:bg-fuchsia-100/80" },
+      other: { label: "其他商店", color: "bg-gradient-to-r from-violet-500 to-purple-500 text-white shadow-violet-500/20", idle: "bg-violet-50/85 text-violet-800 border-violet-200/80 hover:bg-violet-100/80" },
+      myeongdong: { label: "明洞", color: "bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-pink-500/20", idle: "bg-pink-50/85 text-pink-800 border-pink-200/80 hover:bg-pink-100/80" },
+      seongsu: { label: "聖水洞", color: "bg-gradient-to-r from-sky-500 to-blue-500 text-white shadow-sky-500/20", idle: "bg-sky-50/90 text-sky-800 border-sky-200/80 hover:bg-sky-100/80" },
+      hongdae: { label: "弘大", color: "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-orange-500/20", idle: "bg-orange-50/90 text-orange-800 border-orange-200/80 hover:bg-orange-100/80" },
+      cats: { label: "首爾貓用品店", color: "bg-gradient-to-r from-amber-500 to-yellow-500 text-white shadow-amber-500/20", idle: "bg-amber-50/90 text-amber-800 border-amber-200/80 hover:bg-amber-100/80" },
+      otherStores: { label: "其他店舖", color: "bg-gradient-to-r from-indigo-500 to-blue-500 text-white shadow-indigo-500/20", idle: "bg-indigo-50/85 text-indigo-800 border-indigo-200/80 hover:bg-indigo-100/80" },
+      brandCompare: { label: "📊 品牌對比", color: "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-emerald-500/20", idle: "bg-emerald-50/90 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/80" }
     };
     const STORE_TAB_KEYS = ["myeongdong", "seongsu", "hongdae", "cats", "otherStores"];
 
@@ -4374,11 +4380,11 @@
         const count = getStoreCount(key);
         const cls = active
           ? `${info.color} shadow-sm font-bold border border-transparent`
-          : "bg-white/90 text-stone-600 hover:text-zinc-900 hover:bg-white border border-stone-200/80 font-semibold";
+          : `${info.idle || "bg-white/90 text-stone-600 border-stone-200/80 hover:bg-white"} border font-semibold`;
         return `
           <button type="button" data-store-tab="${key}" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] transition ${cls}">
             <span>${info.label}</span>
-            <span class="text-[11px] px-1.5 py-0.2 rounded-full tnum ${active ? "bg-white/20 text-white" : "bg-stone-100 text-stone-500"}">${count}</span>
+            <span class="text-[11px] px-1.5 py-0.2 rounded-full tnum ${active ? "bg-white/25 text-white" : "bg-white/80 text-current opacity-80"}">${count}</span>
           </button>
         `;
       }).join("");
@@ -4391,8 +4397,8 @@
         return `
           <button type="button" data-tag-pill="${tag}" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
             active
-              ? "bg-zinc-900 text-white border-zinc-900 shadow-2xs"
-              : "bg-white text-stone-600 border-stone-200/90 hover:border-stone-400 hover:text-zinc-900"
+              ? "bg-gradient-to-r from-teal-600 to-emerald-600 text-white border-transparent shadow-sm shadow-teal-500/20"
+              : "bg-white text-stone-600 border-stone-200/90 hover:border-teal-300 hover:bg-teal-50/50 hover:text-teal-800"
           }">${tag}</button>
         `;
       }).join("");
@@ -5077,7 +5083,7 @@
         const countSummary = districtProducts.length > 0
           ? `${spots.length} 間店舖 · ${districtProducts.length} 件商品`
           : `${spots.length} 間${spotLabel}`;
-        resultsMeta.innerHTML = `顯示 ${countSummary} <button type="button" data-quick-add="store" class="ml-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold transition shadow-2xs">+ 新增店舖</button><button type="button" data-quick-add="product" class="ml-1.5 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white hover:bg-stone-100 text-zinc-800 border border-stone-200 text-xs font-bold transition">+ 新增商品</button>`;
+        resultsMeta.innerHTML = `顯示 ${countSummary} <button type="button" data-quick-add="store" class="ml-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white text-xs font-bold transition shadow-2xs">+ 新增店舖</button><button type="button" data-quick-add="product" class="ml-1.5 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white hover:bg-stone-100 text-zinc-800 border border-stone-200 text-xs font-bold transition">+ 新增商品</button>`;
 
         if (spots.length === 0 && districtProducts.length === 0) {
           grid.innerHTML = `
@@ -5120,7 +5126,9 @@
             : `<p class="text-[11px] text-slate-400 mt-1.5">未記低要買咩，下面可以即刻加 👇</p>`;
 
           return `
-            <article class="card-hover group rounded-[24px] ${visited ? "bought-card border" : "seoul-card"} p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+            <article class="card-hover group rounded-[24px] overflow-hidden ${visited ? "bought-card border" : "seoul-card"} flex flex-col justify-between">
+              <div class="h-1.5 w-full bg-gradient-to-r ${visited ? "from-stone-300 to-stone-300" : storeTopBarClass(state.activeStore)}"></div>
+              <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
               <div class="space-y-3">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
@@ -5174,9 +5182,10 @@
               </div>
 
               <div class="grid grid-cols-3 gap-2 pt-2 border-t border-stone-100">
-                <button type="button" data-copy-text="${escapeHtml(c.address || c.ko || c.zh)}" data-copy-label="地址" class="px-2 py-2 rounded-full bg-[#F6F4EF] hover:bg-stone-200/80 text-zinc-700 text-xs font-bold transition">複製地址</button>
+                <button type="button" data-copy-text="${escapeHtml(c.address || c.ko || c.zh)}" data-copy-label="地址" class="px-2 py-2 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold transition">複製地址</button>
                 <button type="button" data-show-cat="${c.id}" class="px-2 py-2 rounded-full ${goBtn} text-white text-xs font-bold transition shadow-2xs">給司機睇</button>
-                <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold text-center transition shadow-2xs">地圖 ↗</a>
+                <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-2 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold text-center transition shadow-2xs">地圖 ↗</a>
+              </div>
               </div>
             </article>
           `;
@@ -5195,7 +5204,7 @@
       if (deletedCount > 0) {
         btnRestoreDeleted.textContent = `已刪除 ${deletedCount} 件（點此還原）`;
       }
-      resultsMeta.innerHTML = `顯示 ${filtered.length} / ${getStoreCount(state.activeStore)} 件商品 <button type="button" data-quick-add="product" class="ml-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold transition shadow-2xs">+ 新增商品</button>`;
+      resultsMeta.innerHTML = `顯示 ${filtered.length} / ${getStoreCount(state.activeStore)} 件商品 <button type="button" data-quick-add="product" class="ml-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs font-bold transition shadow-2xs">+ 新增商品</button>`;
 
       if (filtered.length === 0) {
         grid.innerHTML = "";
@@ -5205,6 +5214,22 @@
       emptyState.classList.add("hidden");
 
       grid.innerHTML = filtered.map(renderProductCardHtml).join("");
+    }
+
+    function storeTopBarClass(store) {
+      const map = {
+        oliveyoung: "from-lime-400 via-emerald-400 to-teal-400",
+        daiso: "from-red-400 via-rose-400 to-pink-400",
+        pharmacy: "from-teal-400 via-cyan-400 to-sky-400",
+        popup: "from-fuchsia-400 via-pink-400 to-rose-400",
+        other: "from-violet-400 via-purple-400 to-indigo-400",
+        myeongdong: "from-rose-400 via-pink-400 to-amber-300",
+        seongsu: "from-sky-400 via-cyan-400 to-teal-400",
+        hongdae: "from-orange-400 via-amber-400 to-rose-400",
+        cats: "from-amber-400 via-yellow-400 to-orange-400",
+        otherStores: "from-indigo-400 via-sky-400 to-teal-400"
+      };
+      return map[store] || "from-teal-400 via-emerald-400 to-lime-400";
     }
 
     function renderProductCardHtml(p) {
@@ -5225,7 +5250,9 @@
              </div>`;
 
         return `
-          <article class="card-hover group rounded-[24px] ${isBought ? "bought-card border" : "seoul-card"} p-4 flex flex-col justify-between gap-3.5">
+          <article class="card-hover group rounded-[24px] overflow-hidden ${isBought ? "bought-card border" : "seoul-card"} flex flex-col justify-between">
+            <div class="h-1 w-full bg-gradient-to-r ${isBought ? "from-stone-300 to-stone-300" : storeTopBarClass(p.store)}"></div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3.5">
             <div class="space-y-3">
               <!-- Top row: clean pill badges + subtle actions -->
               <div class="flex items-center justify-between gap-2">
@@ -5292,25 +5319,26 @@
               <div class="flex items-center gap-1.5">
                 <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-3 py-1.5 rounded-full border text-xs font-bold transition ${
                   isBought
-                    ? "bg-lime-700 text-white border-lime-700 shadow-2xs"
-                    : "bg-white text-zinc-700 border-stone-200 hover:border-zinc-400"
+                    ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white border-transparent shadow-2xs"
+                    : "bg-white text-zinc-700 border-stone-200 hover:border-emerald-400 hover:bg-emerald-50/60 hover:text-emerald-800"
                 }">
                   <input type="checkbox" data-toggle-bought="${p.id}" ${isBought ? "checked" : ""} class="sr-only" />
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"/></svg>
                   <span>${isBought ? "已買" : "未買"}</span>
                 </label>
 
-                <div class="inline-flex items-center rounded-full border border-stone-200/90 bg-[#F6F4EF] overflow-hidden">
-                  <button type="button" data-qty-delta="-1" data-qty-id="${p.id}" class="px-2.5 py-1 text-xs font-bold text-stone-600 hover:bg-stone-200/70 transition" aria-label="減少數量">−</button>
+                <div class="inline-flex items-center rounded-full border border-stone-200/90 bg-amber-50/45 overflow-hidden">
+                  <button type="button" data-qty-delta="-1" data-qty-id="${p.id}" class="px-2.5 py-1 text-xs font-bold text-stone-600 hover:bg-amber-100/80 transition" aria-label="減少數量">−</button>
                   <span class="px-1 text-xs font-extrabold text-zinc-900 min-w-[1.25rem] text-center tnum">${qty}</span>
-                  <button type="button" data-qty-delta="1" data-qty-id="${p.id}" class="px-2.5 py-1 text-xs font-bold text-stone-600 hover:bg-stone-200/70 transition" aria-label="增加數量">+</button>
+                  <button type="button" data-qty-delta="1" data-qty-id="${p.id}" class="px-2.5 py-1 text-xs font-bold text-stone-600 hover:bg-amber-100/80 transition" aria-label="增加數量">+</button>
                 </div>
               </div>
 
               <div class="flex items-center gap-1.5">
-                <button type="button" data-show-staff="${p.id}" class="px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold transition shadow-2xs" title="全螢幕顯示韓文名給店員看">給店員睇</button>
-                <button type="button" data-open-detail="${p.id}" class="px-3 py-1.5 rounded-full bg-[#F6F4EF] hover:bg-stone-200/80 text-zinc-700 text-xs font-bold transition">詳情</button>
+                <button type="button" data-show-staff="${p.id}" class="px-3 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition shadow-2xs" title="全螢幕顯示韓文名給店員看">給店員睇</button>
+                <button type="button" data-open-detail="${p.id}" class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">詳情</button>
               </div>
+            </div>
             </div>
           </article>
         `;
