@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>韓國購物清單｜Olive Young · Daiso · 藥局 · 聖水店 · 首爾貓用品店</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://js.puter.com/v2/" defer></script>
   <style>
     :root {
       --bg-canvas: #f8f7f4;
@@ -400,29 +401,33 @@
 
       <!-- Form Body -->
       <div class="p-5 overflow-y-auto space-y-4 text-sm">
-        <!-- Collapsible Gemini AI Key Bar -->
-        <div class="rounded-2xl border border-violet-200/80 bg-violet-50/60 overflow-hidden">
+        <!-- Collapsible Multi-Provider Free AI Bar -->
+        <div class="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 overflow-hidden" id="aiKeyBannerWrap">
           <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-base shrink-0">✨</span>
-              <span id="aiKeyStatusBadge" class="text-xs font-bold text-violet-800 truncate">AI 識圖自動查資料（未設定免費 Key）</span>
+              <span id="aiKeyStatusBadge" class="text-xs font-bold text-emerald-800 truncate">內置免費 AI 已就緒（免信用卡・免 API Key）</span>
             </div>
-            <button type="button" id="btnToggleAiConfig" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-violet-200 hover:bg-violet-100 text-[11px] font-bold text-violet-700 transition">設定 AI Key</button>
+            <button type="button" id="btnToggleAiConfig" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-emerald-200 hover:bg-emerald-100 text-[11px] font-bold text-emerald-700 transition">切換／自訂 Key</button>
           </div>
-          <div id="aiKeyConfigPanel" class="hidden px-3.5 pb-3.5 pt-2 border-t border-violet-200/70 bg-white/90 space-y-2.5 text-xs">
-            <p class="text-slate-600 leading-relaxed">
-              貼上你自己的免費 <strong>Google Gemini API Key</strong>，之後只要上傳商品／店舖截圖，AI 就會自動辨識並幫你填好晒中文名、韓文名、價錢、規格同功用：
-            </p>
-            <ol class="list-decimal list-inside text-[11px] text-slate-600 space-y-1 bg-slate-50 rounded-xl p-2.5 border border-slate-200">
-              <li>前往 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-violet-700 font-bold underline">Google AI Studio 拎免費 API Key ↗</a>（用 Google 帳號登入）</li>
-              <li>按 <strong>Create API key</strong> 複製條 Key（<code class="font-mono text-[10px] bg-slate-200/70 px-1 rounded">AIza...</code> 開頭）</li>
-              <li>貼落下面按「儲存」— <strong>只會保存在你呢部機嘅瀏覽器，唔會上傳或匯出</strong></li>
-            </ol>
+          <div id="aiKeyConfigPanel" class="hidden px-3.5 pb-3.5 pt-2.5 border-t border-emerald-200/70 bg-white/95 space-y-2.5 text-xs">
+            <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-2.5 text-[11px] text-emerald-900 leading-relaxed">
+              <strong>✅ 預設免 Key 模式（Puter 免費 AI）：</strong>唔使填信用卡、唔使申請 API Key！上傳相片直接按「✨ AI 識圖自動查資料」即可（首次按一下免費登入視窗）。
+            </div>
+            <div class="space-y-1.5 text-[11px] text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+              <div class="font-bold text-slate-700">⚡ 或貼上「免信用卡」免費 API Key（自動辨識，更快更穩）：</div>
+              <ul class="list-disc list-inside space-y-1">
+                <li><strong>OpenRouter（推薦・港澳可用・免信用卡）</strong>：<a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer" class="text-violet-700 font-bold underline">拎免費 Key ↗</a>（Google／GitHub 登入，<code class="font-mono text-[10px] bg-slate-200/70 px-1 rounded">sk-or-...</code>）</li>
+                <li><strong>Groq（極速 1 秒・免信用卡）</strong>：<a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="text-violet-700 font-bold underline">拎免費 Key ↗</a>（Google／GitHub 登入，<code class="font-mono text-[10px] bg-slate-200/70 px-1 rounded">gsk_...</code>）</li>
+                <li><strong>Google Gemini</strong>（如有 <code class="font-mono text-[10px] bg-slate-200/70 px-1 rounded">AIza...</code> 亦自動支援）</li>
+              </ul>
+              <p class="text-[10px] text-slate-500">Key 只保存喺你自己部機嘅瀏覽器，唔會上傳或匯出。</p>
+            </div>
             <div class="flex items-center gap-1.5">
-              <input id="aiApiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="貼上 Gemini API Key (AIza...)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
+              <input id="aiApiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="選填：貼上 OpenRouter / Groq / Gemini Key" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
               <button type="button" id="btnToggleAiKeyVis" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] text-slate-600 font-semibold" title="顯示或隱藏">顯示</button>
               <button type="button" id="btnSaveAiKey" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition">儲存</button>
-              <button type="button" id="btnClearAiKey" class="hidden px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold">清除</button>
+              <button type="button" id="btnClearAiKey" class="hidden px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold">改回免 Key</button>
             </div>
             <label class="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer select-none">
               <input id="aiAutoRunToggle" type="checkbox" checked class="w-3.5 h-3.5 rounded text-violet-600 focus:ring-violet-500" />
@@ -2813,7 +2818,7 @@
       }
     }
 
-    // Custom Add/Edit Modal, Image Compression & Gemini AI Vision Lookup
+    // Custom Add/Edit Modal, Image Compression & Multi-Provider Free Vision AI Lookup
     const GEMINI_KEY_STORAGE = "kr_shopping_gemini_key";
     const AI_AUTORUN_STORAGE = "kr_shopping_ai_autorun";
     const GEMINI_MODELS = [
@@ -2823,12 +2828,17 @@
       "gemini-4-hydrogen",
       "gemini-2.5-flash"
     ];
+    const GROQ_VISION_MODELS = [
+      "meta-llama/llama-4-scout-17b-16e-instruct",
+      "meta-llama/llama-4-maverick-17b-128e-instruct"
+    ];
 
     let pendingProductImg = null;
     let pendingProductAiImg = null;
     let pendingStoreImg = null;
     let pendingStoreAiImg = null;
     let aiLookupBusy = false;
+    let cachedOpenRouterFreeVisionModels = null;
 
     function getGeminiApiKey() {
       try {
@@ -2845,6 +2855,15 @@
         else localStorage.removeItem(GEMINI_KEY_STORAGE);
       } catch (e) {}
       refreshAiKeyUi();
+    }
+
+    function detectAiProvider(key) {
+      const k = String(key || "").trim();
+      if (!k) return { id: "puter", label: "內置免費 AI（免信用卡・免 Key）" };
+      if (k.startsWith("sk-or-")) return { id: "openrouter", label: "OpenRouter 免費視覺 AI" };
+      if (k.startsWith("gsk_")) return { id: "groq", label: "Groq 極速視覺 AI" };
+      if (k.startsWith("AIza")) return { id: "gemini", label: "Google Gemini" };
+      return { id: "openrouter", label: "自訂 API Key" };
     }
 
     function getAiAutoRun() {
@@ -2864,6 +2883,7 @@
 
     function refreshAiKeyUi() {
       const key = getGeminiApiKey();
+      const provider = detectAiProvider(key);
       const badge = document.getElementById("aiKeyStatusBadge");
       const toggleBtn = document.getElementById("btnToggleAiConfig");
       const clearBtn = document.getElementById("btnClearAiKey");
@@ -2871,15 +2891,15 @@
       const autoToggle = document.getElementById("aiAutoRunToggle");
       if (autoToggle) autoToggle.checked = getAiAutoRun();
       if (key) {
-        badge.textContent = "AI 識圖自動查資料已就緒（點相即可自動填）";
-        badge.className = "text-xs font-bold text-emerald-700 truncate";
+        badge.textContent = `AI 識圖已就緒：${provider.label}`;
+        badge.className = "text-xs font-bold text-emerald-800 truncate";
         toggleBtn.textContent = "管理 Key";
         clearBtn.classList.remove("hidden");
         if (input && !input.value) input.value = key;
       } else {
-        badge.textContent = "AI 識圖自動查資料（免費設定 30 秒搞掂）";
-        badge.className = "text-xs font-bold text-violet-800 truncate";
-        toggleBtn.textContent = "設定 AI Key";
+        badge.textContent = "內置免費 AI 已就緒（免信用卡・免 API Key）";
+        badge.className = "text-xs font-bold text-emerald-800 truncate";
+        toggleBtn.textContent = "切換／自訂 Key";
         clearBtn.classList.add("hidden");
         if (input) input.value = "";
       }
@@ -2955,6 +2975,16 @@
       });
     }
 
+    function dataUrlToFile(dataUrl, filename) {
+      const m = String(dataUrl || "").match(/^data:([^;]+);base64,(.+)$/);
+      if (!m) return null;
+      const mime = m[1];
+      const binStr = atob(m[2]);
+      const arr = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) arr[i] = binStr.charCodeAt(i);
+      return new File([arr], filename || "photo.jpg", { type: mime });
+    }
+
     async function tryUrlToBase64(url) {
       try {
         const resp = await fetch(url, { mode: "cors" });
@@ -2980,6 +3010,213 @@
         }
         throw new Error("AI 回傳格式未能解析，請再試一次");
       }
+    }
+
+    function buildVisionPrompt(mode) {
+      if (mode === "store") {
+        return `你是一位精通首爾聖水洞、弘大、明洞、漢南洞、貓用品店及韓國人氣打卡店舖嘅旅遊購物專家。
+請仔細辨識圖片中的韓國店舖（包括招牌、IG 截圖、Naver Map 截圖或店面相片），並查詢該店舖嘅準確韓文名稱、地址、營業時間及必買推薦。
+
+請只回傳一個純 JSON 物件（不要任何 markdown 說明或額外文字），欄位如下：
+{
+  "category": "seongsu | cats | otherStores（聖水洞揀 seongsu，寵物／貓用品店揀 cats，其餘首爾地區揀 otherStores）",
+  "area": "所屬商圈地區（例如：聖水洞／弘大／明洞／漢南洞）",
+  "zh": "中文或英文店舖名稱",
+  "ko": "準確韓文店名（用於給的士司機睇及 Naver Map 搜尋）",
+  "address": "完整韓文道路名地址（例如：서울 성동구 연무장5길 8）",
+  "hours": "營業時間（例如：每日 11:00–21:00）",
+  "phone": "韓國電話號碼（若無請填 \"\"）",
+  "type": "繁體中文簡短店舖特色簡介（約 15-35 字）",
+  "buyItems": ["推薦必買商品1 韓元整數參考價（例如：蛋形護手霜 32000）", "推薦必買商品2 韓元整數參考價"]
+}`;
+      }
+      return `你是一位精通韓國美妝、Olive Young、Daiso、韓國藥局（약국）及首爾潮流購物嘅香港／澳門旅遊購物專家。
+請仔細辨識圖片中的韓國商品（包括包裝上的韓文、英文、容量、品牌、IG 截圖文字等），並盡量提供其在韓國當地嘅最新參考售價及產品詳細資料。
+
+請只回傳一個純 JSON 物件（不要任何 markdown 說明或額外文字），欄位如下：
+{
+  "store": "oliveyoung | daiso | pharmacy | popup | other（最常買到呢件商品嘅商店分類）",
+  "tag": "自訂 | 保濕／補水 | 淡黑眼圈／眼周 | 旅行／日常 | 一般藥 | 快閃贈品 | 原本清單（揀最貼切一個）",
+  "zh": "繁體中文完整商品名（含品牌及容量／入數，例如：東和藥品 CuLip 唇炎修護軟膏 8g）",
+  "ko": "準確嘅韓文官方商品名稱（用於給韓國店員睇大字卡，例如：동화약품 큐립연고）",
+  "en": "英文品牌及產品名稱",
+  "priceKrw": 整數韓元參考價（例如 12000；若完全無法確定請填 0）,
+  "spec": "規格／容量／入數（例如：50ml／1+1 企劃組）",
+  "effect": "繁體中文（港澳口吻）簡明介紹主要成分、功用及必買亮點（約 30-60 字）",
+  "skin": "適合膚質／適用對象或症狀（例如：乾肌、敏弱肌、唇炎裂口）",
+  "review": "韓國及台灣／港澳網友評價摘要、購買貼士或使用注意（約 30-70 字）",
+  "url": "官方產品頁或 Olive Young／韓國藥品資訊網址（若無確切網址請填 \"\"）"
+}`;
+    }
+
+    function extractPuterResponseText(resp) {
+      if (!resp) return "";
+      if (typeof resp === "string") return resp;
+      const content = resp.message && resp.message.content;
+      if (typeof content === "string") return content;
+      if (Array.isArray(content)) {
+        return content.map(p => (typeof p === "string" ? p : (p && p.text) || "")).join("\n").trim();
+      }
+      if (typeof resp.text === "string") return resp.text;
+      return String(resp);
+    }
+
+    function ensurePuterReady() {
+      return new Promise((resolve, reject) => {
+        if (window.puter && window.puter.ai && typeof window.puter.ai.chat === "function") {
+          return resolve(window.puter);
+        }
+        const existing = document.querySelector('script[src*="js.puter.com"]');
+        const startTime = Date.now();
+        if (existing) {
+          const timer = setInterval(() => {
+            if (window.puter && window.puter.ai && typeof window.puter.ai.chat === "function") {
+              clearInterval(timer);
+              resolve(window.puter);
+            } else if (Date.now() - startTime > 8000) {
+              clearInterval(timer);
+              reject(new Error("內置免費 AI 模組載入逾時，請檢查網絡或按「切換／自訂 Key」改用 OpenRouter／Groq 免費 Key"));
+            }
+          }, 150);
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = "https://js.puter.com/v2/";
+        s.async = true;
+        s.onload = () => {
+          if (window.puter && window.puter.ai) resolve(window.puter);
+          else reject(new Error("內置免費 AI 初始化失敗"));
+        };
+        s.onerror = () => reject(new Error("無法連線到免費 AI 服務，請檢查網絡或改用 OpenRouter／Groq 免費 Key"));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function callPuterVisionLookup(promptText, imageDataUrl, imageUrlFallback) {
+      const puterSdk = await ensurePuterReady();
+      let media = null;
+      if (imageDataUrl && imageDataUrl.startsWith("data:")) {
+        media = dataUrlToFile(imageDataUrl, "product.jpg") || imageDataUrl;
+      } else if (imageUrlFallback) {
+        media = imageUrlFallback;
+      } else {
+        throw new Error("請先上傳一張圖片或貼上圖片網址");
+      }
+
+      const attempts = [
+        { label: "Puter · GPT 連網搜尋", opts: { model: "openai/gpt-6-luna", tools: [{ type: "web_search" }] }, usedSearch: true },
+        { label: "Puter · Gemini Vision", opts: { model: "gemini-3.5-flash-lite" }, usedSearch: false },
+        { label: "Puter · GPT Vision", opts: { model: "gpt-4o-mini" }, usedSearch: false },
+        { label: "Puter · 免費視覺 AI", opts: {}, usedSearch: false }
+      ];
+
+      let lastErr = null;
+      for (const att of attempts) {
+        try {
+          const resp = await puterSdk.ai.chat(promptText, media, false, att.opts);
+          const text = extractPuterResponseText(resp);
+          if (!text) throw new Error("AI 未回傳文字內容");
+          return { data: extractJsonObject(text), model: att.label, usedSearch: att.usedSearch };
+        } catch (err) {
+          lastErr = err;
+          const msg = String((err && err.message) || err || "");
+          if (/cancel|closed|popup|blocked|abort|denied/i.test(msg)) {
+            throw new Error("登入視窗被關閉或阻擋。請允許彈出視窗完成免費登入，或按上面「切換／自訂 Key」貼上免信用卡 OpenRouter／Groq Key");
+          }
+        }
+      }
+      const errDetail = (lastErr && (lastErr.message || (typeof lastErr === "object" ? JSON.stringify(lastErr) : String(lastErr)))) || "未知錯誤";
+      throw new Error(`內置免費 AI 暫時繁忙（${errDetail}）。建議按上面「切換／自訂 Key」拎個免信用卡 OpenRouter 或 Groq Key`);
+    }
+
+    async function getOpenRouterFreeVisionModels() {
+      if (Array.isArray(cachedOpenRouterFreeVisionModels) && cachedOpenRouterFreeVisionModels.length) {
+        return cachedOpenRouterFreeVisionModels;
+      }
+      const fallback = ["openrouter/free"];
+      try {
+        const res = await fetch("https://openrouter.ai/api/v1/models");
+        if (!res.ok) return fallback;
+        const json = await res.json();
+        const list = (json && json.data) || [];
+        const freeVision = list.filter(m => {
+          const p = m.pricing || {};
+          const isFree = (String(p.prompt) === "0" && String(p.completion) === "0") || /:free$/i.test(m.id || "");
+          const mods = (m.architecture && m.architecture.input_modalities) || [];
+          return isFree && mods.includes("image");
+        });
+        freeVision.sort((a, b) => {
+          const score = (id) => {
+            if (/qwen.*vl|qwen/i.test(id)) return 10;
+            if (/gemini|gemma/i.test(id)) return 9;
+            if (/llama.*vision|llama-4/i.test(id)) return 8;
+            if (/mistral|pixtral/i.test(id)) return 7;
+            if (/nvidia|glm/i.test(id)) return 6;
+            return 1;
+          };
+          return score(b.id) - score(a.id);
+        });
+        const ids = freeVision.slice(0, 6).map(m => m.id);
+        ids.push("openrouter/free");
+        cachedOpenRouterFreeVisionModels = ids;
+        return ids;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    async function callOpenAiCompatibleVision(endpoint, apiKey, models, promptText, imageDataUrl, imageUrlFallback, extraHeaders) {
+      let imgSrc = imageDataUrl;
+      if (!imgSrc && imageUrlFallback) {
+        imgSrc = (await tryUrlToBase64(imageUrlFallback)) || imageUrlFallback;
+      }
+      if (!imgSrc) throw new Error("請先上傳一張圖片或貼上圖片網址");
+
+      const messages = [{
+        role: "user",
+        content: [
+          { type: "text", text: promptText },
+          { type: "image_url", image_url: { url: imgSrc } }
+        ]
+      }];
+
+      let lastErr = null;
+      for (const model of models) {
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: Object.assign({
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${apiKey}`
+            }, extraHeaders || {}),
+            body: JSON.stringify({
+              model,
+              messages,
+              temperature: 0.2
+            })
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const msg = (json && json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
+            const err = new Error(msg);
+            err.status = res.status;
+            if (res.status === 401) {
+              throw new Error("API Key 無效或已過期，請檢查有無複製完整");
+            }
+            throw err;
+          }
+          const content = json && json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
+          const text = typeof content === "string"
+            ? content
+            : Array.isArray(content) ? content.map(c => c.text || "").join("\n") : "";
+          if (!text) throw new Error("AI 未能辨識圖片內容");
+          return { data: extractJsonObject(text), model, usedSearch: false };
+        } catch (err) {
+          lastErr = err;
+          if (/API Key 無效/.test(err.message || "")) throw err;
+        }
+      }
+      throw lastErr || new Error("視覺模型暫時無法回應，請稍後再試");
     }
 
     async function invokeGeminiSingle(apiKey, model, parts, useSearch) {
@@ -3043,49 +3280,7 @@
       }
     }
 
-    async function callGeminiVisionLookup(mode, imageDataUrl, imageUrlFallback) {
-      const apiKey = getGeminiApiKey();
-      if (!apiKey) {
-        const err = new Error("NO_KEY");
-        err.code = "NO_KEY";
-        throw err;
-      }
-
-      const productPrompt = `你是一位精通韓國美妝、Olive Young、Daiso、韓國藥局（약국）及首爾潮流購物嘅香港／澳門旅遊購物專家。
-請仔細辨識圖片中的韓國商品（包括包裝上的韓文、英文、容量、品牌、IG 截圖文字等），並盡量查詢其在韓國當地嘅最新參考售價及產品詳細資料。
-
-請只回傳一個純 JSON 物件（不要任何 markdown 說明或額外文字），欄位如下：
-{
-  "store": "oliveyoung | daiso | pharmacy | popup | other（最常買到呢件商品嘅商店分類）",
-  "tag": "自訂 | 保濕／補水 | 淡黑眼圈／眼周 | 旅行／日常 | 一般藥 | 快閃贈品 | 原本清單（揀最貼切一個）",
-  "zh": "繁體中文完整商品名（含品牌及容量／入數，例如：東和藥品 CuLip 唇炎修護軟膏 8g）",
-  "ko": "準確嘅韓文官方商品名稱（用於給韓國店員睇大字卡，例如：동화약품 큐립연고）",
-  "en": "英文品牌及產品名稱",
-  "priceKrw": 整數韓元參考價（例如 12000；若完全無法確定請填 0）,
-  "spec": "規格／容量／入數（例如：50ml／1+1 企劃組）",
-  "effect": "繁體中文（港澳口吻）簡明介紹主要成分、功用及必買亮點（約 30-60 字）",
-  "skin": "適合膚質／適用對象或症狀（例如：乾肌、敏弱肌、唇炎裂口）",
-  "review": "韓國及台灣／港澳網友評價摘要、購買貼士或使用注意（約 30-70 字）",
-  "url": "官方產品頁或 Olive Young／韓國藥品資訊網址（若無確切網址請填 \"\"）"
-}`;
-
-      const storePrompt = `你是一位精通首爾聖水洞、弘大、明洞、漢南洞、貓用品店及韓國人氣打卡店舖嘅旅遊購物專家。
-請仔細辨識圖片中的韓國店舖（包括招牌、IG 截圖、Naver Map 截圖或店面相片），並查詢該店舖嘅準確韓文名稱、地址、營業時間及必買推薦。
-
-請只回傳一個純 JSON 物件（不要任何 markdown 說明或額外文字），欄位如下：
-{
-  "category": "seongsu | cats | otherStores（聖水洞揀 seongsu，寵物／貓用品店揀 cats，其餘首爾地區揀 otherStores）",
-  "area": "所屬商圈地區（例如：聖水洞／弘大／明洞／漢南洞）",
-  "zh": "中文或英文店舖名稱",
-  "ko": "準確韓文店名（用於給的士司機睇及 Naver Map 搜尋）",
-  "address": "完整韓文道路名地址（例如：서울 성동구 연무장5길 8）",
-  "hours": "營業時間（例如：每日 11:00–21:00）",
-  "phone": "韓國電話號碼（若無請填 \"\"）",
-  "type": "繁體中文簡短店舖特色簡介（約 15-35 字）",
-  "buyItems": ["推薦必買商品1 韓元整數參考價（例如：蛋形護手霜 32000）", "推薦必買商品2 韓元整數參考價"]
-}`;
-
-      const promptText = mode === "store" ? storePrompt : productPrompt;
+    async function callGeminiVisionLookup(apiKey, promptText, imageDataUrl, imageUrlFallback) {
       const parts = [];
       let base64Data = imageDataUrl;
       if (!base64Data && imageUrlFallback) {
@@ -3114,9 +3309,8 @@
           lastErr = err;
           const msg = String(err.message || "");
           if (err.status === 401 || /API_KEY_INVALID|API key not valid|invalid api key/i.test(msg)) {
-            throw new Error("Gemini API Key 無效，請檢查有無複製漏字或去 Google AI Studio 重新建立");
+            throw new Error("Gemini API Key 無效，請檢查有無複製漏字");
           }
-          // If search grounding isn't available on this key/tier, retry same model without Google Search tool
           if (err.status === 400 || err.status === 403 || /search|grounding|tool|billing|not available/i.test(msg)) {
             try {
               const res2 = await invokeGeminiSingle(apiKey, model, parts, false);
@@ -3132,7 +3326,6 @@
         }
       }
 
-      // Auto-discover available model if all preset IDs failed
       const discovered = await discoverFallbackModel(apiKey);
       if (discovered && !triedModels.includes(discovered)) {
         try {
@@ -3147,6 +3340,42 @@
       throw lastErr || new Error("AI 辨識失敗，請稍後再試");
     }
 
+    async function callVisionAiLookup(mode, imageDataUrl, imageUrlFallback) {
+      const apiKey = getGeminiApiKey();
+      const provider = detectAiProvider(apiKey);
+      const promptText = buildVisionPrompt(mode);
+
+      if (provider.id === "puter") {
+        return await callPuterVisionLookup(promptText, imageDataUrl, imageUrlFallback);
+      }
+      if (provider.id === "openrouter") {
+        const models = await getOpenRouterFreeVisionModels();
+        return await callOpenAiCompatibleVision(
+          "https://openrouter.ai/api/v1/chat/completions",
+          apiKey,
+          models,
+          promptText,
+          imageDataUrl,
+          imageUrlFallback,
+          {
+            "HTTP-Referer": location.href.startsWith("http") ? location.href : "https://joeychang37.github.io/kr-shopping-list/",
+            "X-Title": "Korea Shopping List"
+          }
+        );
+      }
+      if (provider.id === "groq") {
+        return await callOpenAiCompatibleVision(
+          "https://api.groq.com/openai/v1/chat/completions",
+          apiKey,
+          GROQ_VISION_MODELS,
+          promptText,
+          imageDataUrl,
+          imageUrlFallback
+        );
+      }
+      return await callGeminiVisionLookup(apiKey, promptText, imageDataUrl, imageUrlFallback);
+    }
+
     async function runAiProductLookup() {
       if (aiLookupBusy) return;
       const imgUrlVal = document.getElementById("cpImgUrl").value.trim();
@@ -3155,13 +3384,8 @@
         setAiStatusBox("cpAiStatus", "warn", "👆 請先按「📷 上傳／影商品相」或者直接 Ctrl+V 貼上商品截圖，再按 AI 識圖！");
         return;
       }
-      if (!getGeminiApiKey()) {
-        document.getElementById("aiKeyConfigPanel").classList.remove("hidden");
-        document.getElementById("aiApiKeyInput").focus();
-        setAiStatusBox("cpAiStatus", "warn", "🔑 仲未設定免費 Gemini API Key！請喺上面貼上 Google AI Studio 免費 Key 按「儲存」，之後一上傳相片就會自動幫你查晒全部商品資料。");
-        return;
-      }
 
+      const provider = detectAiProvider(getGeminiApiKey());
       aiLookupBusy = true;
       const btn = document.getElementById("btnAiLookupProduct");
       const icon = document.getElementById("cpAiBtnIcon");
@@ -3169,10 +3393,16 @@
       btn.disabled = true;
       icon.textContent = "⏳";
       text.textContent = "AI 辨識及查資料中…";
-      setAiStatusBox("cpAiStatus", "loading", "🔍 AI 正在讀取圖片包裝文字並查詢韓國商品名稱、價錢、規格同功用，大約需時 3–8 秒…");
+      setAiStatusBox(
+        "cpAiStatus",
+        "loading",
+        provider.id === "puter"
+          ? "🔍 正在用<strong>內置免費 AI（免信用卡）</strong>辨識圖片及查韓國商品資料…（首次使用如彈出 Puter 免費登入框，點一下完成即可）"
+          : `🔍 正在用 <strong>${escapeHtml(provider.label)}</strong> 讀取圖片包裝文字並查詢韓國商品名稱、價錢、規格同功用…`
+      );
 
       try {
-        const { data, model, usedSearch } = await callGeminiVisionLookup("product", aiImg, imgUrlVal);
+        const { data, model, usedSearch } = await callVisionAiLookup("product", aiImg, imgUrlVal);
         const validStores = ["oliveyoung", "daiso", "pharmacy", "popup", "other"];
         if (data.store && validStores.includes(data.store)) {
           setFieldValueWithFlash("cpStore", data.store);
@@ -3197,7 +3427,7 @@
         }
 
         const searchBadge = usedSearch ? "（已連網實時查價）" : "（視覺辨識參考價，到店可再微調）";
-        setAiStatusBox("cpAiStatus", "success", `✅ <strong>AI 已自動查好並填晒資料！</strong>${searchBadge}<br><span class="text-[11px] opacity-80">核對一下資料無問題，直接碌落最底按「加入購物清單」就搞掂！（模型：${escapeHtml(model)}）</span>`);
+        setAiStatusBox("cpAiStatus", "success", `✅ <strong>AI 已自動查好並填晒資料！</strong>${searchBadge}<br><span class="text-[11px] opacity-80">核對一下資料無問題，直接碌落最底按「加入購物清單」就搞掂！（${escapeHtml(model)}）</span>`);
         showToast("✨ AI 已自動填好商品資料！");
       } catch (err) {
         setAiStatusBox("cpAiStatus", "error", `⚠️ AI 查資料失敗：${escapeHtml(err.message || "未知錯誤")}`);
@@ -3217,13 +3447,8 @@
         setAiStatusBox("csAiStatus", "warn", "👆 請先上傳店舖相片、地圖截圖或 IG 截圖，再按 AI 識圖！");
         return;
       }
-      if (!getGeminiApiKey()) {
-        document.getElementById("aiKeyConfigPanel").classList.remove("hidden");
-        document.getElementById("aiApiKeyInput").focus();
-        setAiStatusBox("csAiStatus", "warn", "🔑 仲未設定免費 Gemini API Key！請喺上面貼上 Google AI Studio 免費 Key 按「儲存」，之後一上傳截圖就會自動幫你查好店名、地址、營業時間同必買清單。");
-        return;
-      }
 
+      const provider = detectAiProvider(getGeminiApiKey());
       aiLookupBusy = true;
       const btn = document.getElementById("btnAiLookupStore");
       const icon = document.getElementById("csAiBtnIcon");
@@ -3231,10 +3456,16 @@
       btn.disabled = true;
       icon.textContent = "⏳";
       text.textContent = "AI 辨識店舖中…";
-      setAiStatusBox("csAiStatus", "loading", "🔍 AI 正在辨識店舖並查詢地址、營業時間同推薦必買項目…");
+      setAiStatusBox(
+        "csAiStatus",
+        "loading",
+        provider.id === "puter"
+          ? "🔍 正在用<strong>內置免費 AI（免信用卡）</strong>辨識店舖並查詢地址、營業時間同必買項目…"
+          : `🔍 正在用 <strong>${escapeHtml(provider.label)}</strong> 辨識店舖並查詢地址、營業時間同推薦必買項目…`
+      );
 
       try {
-        const { data, model, usedSearch } = await callGeminiVisionLookup("store", aiImg, imgUrlVal);
+        const { data, model, usedSearch } = await callVisionAiLookup("store", aiImg, imgUrlVal);
         const validCats = ["seongsu", "cats", "otherStores"];
         if (data.category && validCats.includes(data.category)) {
           setFieldValueWithFlash("csCategory", data.category);
@@ -3251,7 +3482,7 @@
         }
 
         const searchBadge = usedSearch ? "（已連網核對地址）" : "（視覺辨識）";
-        setAiStatusBox("csAiStatus", "success", `✅ <strong>AI 已自動查好店舖資料！</strong>${searchBadge}<br><span class="text-[11px] opacity-80">核對後按「加入店舖清單」即可！（模型：${escapeHtml(model)}）</span>`);
+        setAiStatusBox("csAiStatus", "success", `✅ <strong>AI 已自動查好店舖資料！</strong>${searchBadge}<br><span class="text-[11px] opacity-80">核對後按「加入店舖清單」即可！（${escapeHtml(model)}）</span>`);
         showToast("✨ AI 已自動填好店舖資料！");
       } catch (err) {
         setAiStatusBox("csAiStatus", "error", `⚠️ AI 查店舖失敗：${escapeHtml(err.message || "未知錯誤")}`);
@@ -3260,6 +3491,16 @@
         btn.disabled = false;
         icon.textContent = "✨";
         text.textContent = "AI 識圖自動查店舖";
+      }
+    }
+
+    function canAutoRunSilently() {
+      if (!getAiAutoRun()) return false;
+      if (getGeminiApiKey()) return true;
+      try {
+        return !!(window.puter && window.puter.auth && typeof window.puter.auth.isSignedIn === "function" && window.puter.auth.isSignedIn());
+      } catch (e) {
+        return false;
       }
     }
 
@@ -3273,10 +3514,10 @@
         pendingProductAiImg = aiRes;
         document.getElementById("cpImgUrl").value = "";
         updateImgPreview("cpImgPreviewBox", "cpClearImg", pendingProductImg);
-        if (getGeminiApiKey() && getAiAutoRun()) {
+        if (canAutoRunSilently()) {
           runAiProductLookup();
-        } else if (!getGeminiApiKey()) {
-          setAiStatusBox("cpAiStatus", "warn", "📷 相片已載入！想自動查好晒商品名同價錢？按上面「設定 AI Key」貼上免費 Gemini Key 後按「✨ AI 識圖自動查資料」即可。");
+        } else {
+          setAiStatusBox("cpAiStatus", "success", "📷 相片已載入！直接按上面紫色 <strong>「✨ AI 識圖自動查資料」</strong> 就會幫你查晒所有商品資料（免費・免信用卡）！");
         }
       } catch (err) {
         showToast("相片讀取失敗，請換一張試下");
@@ -3293,10 +3534,10 @@
         pendingStoreAiImg = aiRes;
         document.getElementById("csImgUrl").value = "";
         updateImgPreview("csImgPreviewBox", "csClearImg", pendingStoreImg);
-        if (getGeminiApiKey() && getAiAutoRun()) {
+        if (canAutoRunSilently()) {
           runAiStoreLookup();
-        } else if (!getGeminiApiKey()) {
-          setAiStatusBox("csAiStatus", "warn", "📷 相片已載入！按上面「設定 AI Key」貼上免費 Gemini Key 後按「✨ AI 識圖自動查店舖」即可自動填資料。");
+        } else {
+          setAiStatusBox("csAiStatus", "success", "📷 相片已載入！直接按上面紫色 <strong>「✨ AI 識圖自動查店舖」</strong> 就會自動幫你查好店舖資料（免費・免信用卡）！");
         }
       } catch (err) {
         showToast("相片讀取失敗，請換一張試下");
@@ -3555,12 +3796,13 @@
       document.getElementById("btnSaveAiKey").addEventListener("click", () => {
         const val = document.getElementById("aiApiKeyInput").value.trim();
         if (!val) {
-          showToast("請先貼上 Gemini API Key");
+          showToast("請先貼上 OpenRouter / Groq / Gemini API Key");
           return;
         }
         setGeminiApiKey(val);
+        const provider = detectAiProvider(val);
         document.getElementById("aiKeyConfigPanel").classList.add("hidden");
-        showToast("✨ 已儲存 AI Key！現在上傳相片就會自動查資料");
+        showToast(`✨ 已儲存 ${provider.label} Key！上傳相片就會自動查資料`);
         // If user already uploaded an image while setting up key, trigger lookup right away!
         const isStoreVisible = !document.getElementById("customStoreForm").classList.contains("hidden");
         if (!isStoreVisible && (pendingProductAiImg || document.getElementById("cpImgUrl").value.trim())) {
@@ -3571,7 +3813,7 @@
       });
       document.getElementById("btnClearAiKey").addEventListener("click", () => {
         setGeminiApiKey("");
-        showToast("已從本機瀏覽器移除 AI Key");
+        showToast("已切換回內置免費 AI（免 Key 模式）");
       });
       document.getElementById("aiAutoRunToggle").addEventListener("change", (e) => {
         setAiAutoRun(e.target.checked);
