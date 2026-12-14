@@ -3208,6 +3208,9 @@
             if (res.status === 401) {
               throw new Error("API Key 無效或已過期，請檢查有無複製完整");
             }
+            if (/data policy|free model publication|privacy/i.test(msg)) {
+              throw new Error("OpenRouter 免費模型需要開通一次權限：請去 openrouter.ai/settings/privacy 打開「Enable free endpoints」開關，再按多次 AI 識圖就得！");
+            }
             throw err;
           }
           const content = json && json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
@@ -3218,7 +3221,7 @@
           return { data: extractJsonObject(text), model, usedSearch: false };
         } catch (err) {
           lastErr = err;
-          if (/API Key 無效/.test(err.message || "")) throw err;
+          if (/API Key 無效|openrouter\.ai\/settings\/privacy/.test(err.message || "")) throw err;
         }
       }
       throw lastErr || new Error("視覺模型暫時無法回應，請稍後再試");
