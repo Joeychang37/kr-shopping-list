@@ -2748,7 +2748,8 @@
       activeBrandId: "mediheal-masks",
       brandConcernFilter: "全部",
       brandSkinFilter: "全部",
-      brandViewMode: "cards"
+      brandViewMode: "cards",
+      brandCompareIds: []
     };
 
     function getAllProducts() {
@@ -3751,81 +3752,184 @@
           </div>
         `;
       } else if (state.brandViewMode === "table") {
+        const filteredIdSet = new Set(filteredItems.map(it => it.id));
+        const pickedIds = (state.brandCompareIds || []).filter(id => filteredIdSet.has(id));
+        const compareItems = pickedIds.length > 0
+          ? filteredItems.filter(it => pickedIds.includes(it.id))
+          : filteredItems;
+        const shortLabel = (it) => {
+          const clean = it.zh
+            .replace(/^Mediheal\s*/i, "")
+            .replace(/（.*?）/g, "")
+            .replace(/精華面膜|安瓶面膜|貼膚面膜|棉片/g, "")
+            .trim();
+          return clean.length > 8 ? clean.slice(0, 8) : clean;
+        };
+        const colClass = compareItems.length === 1
+          ? "min-w-[240px]"
+          : compareItems.length === 2
+            ? "w-1/2 min-w-[148px] sm:min-w-[220px]"
+            : "min-w-[168px] sm:min-w-[215px]";
+
         contentHtml = `
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 text-xs text-slate-500">
-              <span>💡 手機可以左右滑動表格一次過對比全部 ${filteredItems.length} 款</span>
-              <span class="font-mono">參考匯率：1 MOP ≈ ${(state.rate > 0 ? (1 / state.rate) : (1 / DEFAULT_RATE)).toFixed(1)} KRW</span>
+            <!-- Product Picker Bar for Side-by-Side Comparison -->
+            <div class="p-3 sm:px-4 bg-slate-50 border-b border-slate-200 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
+                <span class="font-bold text-slate-700">🔍 勾選並排對比款式（${pickedIds.length > 0 ? `已鎖定 ${pickedIds.length} 款` : `目前顯示全部 ${filteredItems.length} 款`}）：</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-compare-clear="1" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${pickedIds.length === 0 ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200 hover:border-slate-400"}">全部對比 (${filteredItems.length})</button>
+                  ${filteredItems.length >= 2 ? `<button type="button" data-compare-preset="2" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition">先比前 2 款</button>` : ""}
+                  <span class="hidden sm:inline font-mono text-[11px] text-slate-500 ml-1">1 MOP ≈ ${(state.rate > 0 ? (1 / state.rate) : (1 / DEFAULT_RATE)).toFixed(1)} KRW</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                ${filteredItems.map(it => {
+                  const selected = pickedIds.includes(it.id);
+                  const emoji = (it.colorTag || "").split(" ")[0] || "•";
+                  return `<button type="button" data-compare-toggle="${it.id}" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${selected ? "bg-slate-900 text-white border-slate-900 shadow-xs" : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"}"><span>${escapeHtml(emoji)}</span><span>${escapeHtml(shortLabel(it))}</span>${selected ? `<span class="text-[10px] opacity-80">✓</span>` : ""}</button>`;
+                }).join("")}
+              </div>
+              <p class="text-[11px] text-slate-500">💡 橫排對比產品、由上至下逐行對照「圖片 → 價錢 → 質地 → 功效 → 膚質 → 好評 → 差評」${compareItems.length > 2 ? "（手機可左右滑動切換產品，或點上方勾選 2 款免滑動並排）" : ""}</p>
             </div>
+
+            <!-- Transposed Comparison Table (Rows = Attributes Top-to-Bottom, Columns = Products) -->
             <div class="overflow-x-auto">
-              <table class="w-full min-w-[920px] text-left border-collapse text-xs">
+              <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr class="bg-slate-900 text-white">
-                    <th class="py-3 px-3 font-bold w-56 sticky left-0 z-10 bg-slate-900">圖片＆款式</th>
-                    <th class="py-3 px-3 font-bold w-52">核心功效＆成分</th>
-                    <th class="py-3 px-3 font-bold w-40">適用膚質</th>
-                    <th class="py-3 px-3 font-bold w-36">質地／參考價</th>
-                    <th class="py-3 px-3 font-bold w-56">👍 網友好評</th>
-                    <th class="py-3 px-3 font-bold w-52">👎 網友差評／注意</th>
-                    <th class="py-3 px-3 font-bold w-28 text-center">操作</th>
+                  <tr class="border-b-2 border-slate-200 bg-white align-top">
+                    <th class="p-2.5 sm:p-3 font-extrabold text-white bg-slate-900 w-[72px] sm:w-[104px] min-w-[72px] sm:min-w-[104px] sticky left-0 z-20 align-middle text-center">
+                      <div class="text-[11px] sm:text-xs leading-tight">對比項目</div>
+                      <div class="text-[10px] font-normal text-slate-300 mt-0.5">${compareItems.length} 款</div>
+                    </th>
+                    ${compareItems.map(it => {
+                      const ac = getAccentClasses(it.accent);
+                      return `
+                        <th class="p-2.5 sm:p-3 border-l border-slate-200/80 ${colClass} font-normal bg-white relative">
+                          <div class="h-1 ${ac.bar} rounded-full mb-2"></div>
+                          ${pickedIds.length > 0 ? `<button type="button" data-compare-toggle="${it.id}" title="移出對比" class="absolute top-2.5 right-2 w-5 h-5 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-400 hover:text-rose-600 text-[10px] font-bold flex items-center justify-center transition">✕</button>` : ""}
+                          <div class="flex flex-col items-center text-center gap-1.5">
+                            <img src="${it.img}" alt="${escapeHtml(it.zh)}" loading="lazy" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border border-slate-200 bg-white object-contain p-1 shadow-xs" />
+                            <div class="flex items-center justify-center gap-1 flex-wrap">
+                              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${ac.chip}">${escapeHtml(it.colorTag)}</span>
+                            </div>
+                            <div class="font-extrabold text-slate-900 text-xs sm:text-[13px] leading-snug">${escapeHtml(it.zh)}</div>
+                            <div class="text-[10px] sm:text-[11px] text-slate-500 leading-tight">${escapeHtml(it.ko)}</div>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600">${escapeHtml(it.badge)}</span>
+                          </div>
+                        </th>
+                      `;
+                    }).join("")}
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200">
-                  ${filteredItems.map(it => {
-                    const ac = getAccentClasses(it.accent);
-                    const added = !!findAddedGuideProduct(it.id);
-                    return `
-                      <tr class="hover:bg-slate-50/80 align-top">
-                        <td class="p-3 sticky left-0 z-10 bg-white border-r border-slate-100">
-                          <div class="flex items-start gap-2.5">
-                            <img src="${it.img}" alt="${escapeHtml(it.zh)}" loading="lazy" class="w-16 h-16 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1" />
-                            <div class="min-w-0">
-                              <div class="flex items-center gap-1 flex-wrap mb-1">
-                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${ac.chip}">${escapeHtml(it.colorTag)}</span>
-                                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">${escapeHtml(it.badge)}</span>
-                              </div>
-                              <div class="font-bold text-slate-900 leading-snug">${escapeHtml(it.zh)}</div>
-                              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(it.ko)}</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td class="p-3 space-y-1.5">
-                          <p class="text-slate-800 leading-relaxed font-medium">${escapeHtml(it.effect)}</p>
-                          <p class="text-[11px] text-slate-500"><strong class="text-slate-700">核心成分：</strong>${escapeHtml(it.ingredients)}</p>
-                        </td>
-                        <td class="p-3 space-y-1.5">
-                          <div class="flex flex-wrap gap-1">
-                            ${it.skinTypes.map(st => `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-semibold">${escapeHtml(st)}</span>`).join("")}
-                          </div>
-                          <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(it.skinDesc)}</p>
-                        </td>
-                        <td class="p-3 space-y-1.5">
-                          <div class="font-bold text-slate-900 font-mono">${formatKrw(it.priceKrw)} <span class="text-lime-700">(${formatMop(it.priceKrw)})</span></div>
-                          <p class="text-[11px] text-slate-500 leading-snug">${escapeHtml(it.priceNote)}</p>
-                          <div class="pt-1 space-y-1 text-[11px] text-slate-600">
-                            <div class="flex items-center justify-between gap-1"><span>清爽</span>${renderScoreDots(it.refreshScore, "bg-sky-500")}</div>
-                            <div class="flex items-center justify-between gap-1"><span>保濕</span>${renderScoreDots(it.moistureScore, "bg-emerald-500")}</div>
-                          </div>
-                        </td>
-                        <td class="p-3 bg-emerald-50/35">
-                          <ul class="space-y-1 text-emerald-950 leading-relaxed">
-                            ${it.pros.map(p => `<li class="flex items-start gap-1"><span class="text-emerald-600 shrink-0">•</span><span>${escapeHtml(p)}</span></li>`).join("")}
-                          </ul>
-                        </td>
-                        <td class="p-3 bg-rose-50/35">
-                          <ul class="space-y-1 text-rose-950 leading-relaxed">
-                            ${it.cons.map(c => `<li class="flex items-start gap-1"><span class="text-rose-500 shrink-0">•</span><span>${escapeHtml(c)}</span></li>`).join("")}
-                          </ul>
-                        </td>
-                        <td class="p-3">
+                  <!-- Row 1: Price -->
+                  <tr class="align-top">
+                    <th class="p-2.5 sm:p-3 sticky left-0 z-10 bg-slate-100 border-r border-slate-200 font-extrabold text-slate-800 text-[11px] sm:text-xs">💰 參考價</th>
+                    ${compareItems.map(it => `
+                      <td class="p-2.5 sm:p-3 border-l border-slate-200/70 space-y-1">
+                        <div class="font-extrabold text-slate-900 font-mono text-xs sm:text-sm">${formatKrw(it.priceKrw)} <span class="text-lime-700 font-sans text-xs">≈ ${formatMop(it.priceKrw)}</span></div>
+                        <p class="text-[11px] text-amber-800 bg-amber-50/80 border border-amber-200/60 rounded-lg px-2 py-1 leading-snug">${escapeHtml(it.priceNote)}</p>
+                      </td>
+                    `).join("")}
+                  </tr>
+
+                  <!-- Row 2: Texture & Scores -->
+                  <tr class="align-top bg-slate-50/40">
+                    <th class="p-2.5 sm:p-3 sticky left-0 z-10 bg-slate-100 border-r border-slate-200 font-extrabold text-slate-800 text-[11px] sm:text-xs">✨ 質地／評分</th>
+                    ${compareItems.map(it => `
+                      <td class="p-2.5 sm:p-3 border-l border-slate-200/70 space-y-1.5">
+                        <div class="space-y-1 text-[11px] font-medium text-slate-700">
+                          <div class="flex items-center justify-between gap-2"><span>清爽度</span>${renderScoreDots(it.refreshScore, "bg-sky-500")}</div>
+                          <div class="flex items-center justify-between gap-2"><span>保濕度</span>${renderScoreDots(it.moistureScore, "bg-emerald-500")}</div>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed pt-1 border-t border-slate-200/60">${escapeHtml(it.texture)}</p>
+                      </td>
+                    `).join("")}
+                  </tr>
+
+                  <!-- Row 3: Efficacy -->
+                  <tr class="align-top">
+                    <th class="p-2.5 sm:p-3 sticky left-0 z-10 bg-slate-100 border-r border-slate-200 font-extrabold text-slate-800 text-[11px] sm:text-xs">🎯 主打功效</th>
+                    ${compareItems.map(it => `
+                      <td class="p-2.5 sm:p-3 border-l border-slate-200/70">
+                        <p class="text-slate-800 leading-relaxed font-medium">${escapeHtml(it.effect)}</p>
+                      </td>
+                    `).join("")}
+                  </tr>
+
+                  <!-- Row 4: Key Ingredients -->
+                  <tr class="align-top bg-slate-50/40">
+                    <th class="p-2.5 sm:p-3 sticky left-0 z-10 bg-slate-100 border-r border-slate-200 font-extrabold text-slate-800 text-[11px] sm:text-xs">🧪 核心成分</th>
+                    ${compareItems.map(it => `
+                      <td class="p-2.5 sm:p-3 border-l border-slate-200/70">
+                        <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed">${escapeHtml(it.ingredients)}</p>
+                      </td>
+                    `).join("")}
+                  </tr>
+
+                  <!-- Row 5: Suitable Skin Types -->
+                  <tr class="align-top">
+                    <th class="p-2.5 sm:p-3 sticky left-0 z-10 bg-slate-100 border-r border-slate-200 font-extrabold text-slate-800 text-[11px] sm:text-xs">💆🏻‍♀️ 適用膚質</th>
+                    ${compareItems.map(it => `
+                      <td class="p-2.5 sm:p-3 border-l border-slate-200/70 space-y-1.5">
+                        <div class="flex flex-wrap gap-1">
+                          ${it.skinTypes.map(st => `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-semibold">${escapeHtml(st)}</span>`).join("")}
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(it.skinDesc)}</p>
+                      </td>
+                    `).join("")}
+                  </tr>
+
+                  <!-- Row 6: Netizen Pros -->
+                  <tr class="align-top bg-emerald-50/40">
+                    <th class="p-2.5 sm:p-3 sticky left-0 z-10 bg-emerald-100/95 border-r border-emerald-200 font-extrabold text-emerald-900 text-[11px] sm:text-xs">👍 網友好評</th>
+                    ${compareItems.map(it => `
+                      <td class="p-2.5 sm:p-3 border-l border-emerald-200/60">
+                        <ul class="space-y-1.5 text-emerald-950 leading-relaxed">
+                          ${it.pros.map(p => `<li class="flex items-start gap-1"><span class="text-emerald-600 font-bold shrink-0">✓</span><span>${escapeHtml(p)}</span></li>`).join("")}
+                        </ul>
+                      </td>
+                    `).join("")}
+                  </tr>
+
+                  <!-- Row 7: Netizen Cons -->
+                  <tr class="align-top bg-rose-50/40">
+                    <th class="p-2.5 sm:p-3 sticky left-0 z-10 bg-rose-100/95 border-r border-rose-200 font-extrabold text-rose-900 text-[11px] sm:text-xs">👎 網友差評</th>
+                    ${compareItems.map(it => `
+                      <td class="p-2.5 sm:p-3 border-l border-rose-200/60">
+                        <ul class="space-y-1.5 text-rose-950 leading-relaxed">
+                          ${it.cons.map(c => `<li class="flex items-start gap-1"><span class="text-rose-500 font-bold shrink-0">!</span><span>${escapeHtml(c)}</span></li>`).join("")}
+                        </ul>
+                      </td>
+                    `).join("")}
+                  </tr>
+
+                  <!-- Row 8: One-line Verdict -->
+                  <tr class="align-top bg-slate-900/[0.03]">
+                    <th class="p-2.5 sm:p-3 sticky left-0 z-10 bg-slate-200/90 border-r border-slate-300 font-extrabold text-slate-900 text-[11px] sm:text-xs">💡 一句揀款</th>
+                    ${compareItems.map(it => `
+                      <td class="p-2.5 sm:p-3 border-l border-slate-200/70">
+                        <p class="font-bold text-slate-900 leading-relaxed">${escapeHtml(it.verdict)}</p>
+                      </td>
+                    `).join("")}
+                  </tr>
+
+                  <!-- Row 9: Actions -->
+                  <tr class="align-top bg-slate-50">
+                    <th class="p-2.5 sm:p-3 sticky left-0 z-10 bg-slate-100 border-r border-slate-200 font-extrabold text-slate-800 text-[11px] sm:text-xs">🛒 操作</th>
+                    ${compareItems.map(it => {
+                      const added = !!findAddedGuideProduct(it.id);
+                      return `
+                        <td class="p-2.5 sm:p-3 border-l border-slate-200/70">
                           <div class="flex flex-col gap-1.5">
-                            <button type="button" data-add-guide-item="${it.id}" class="w-full px-2 py-1.5 rounded-lg text-[11px] font-bold transition ${added ? "bg-lime-100 text-lime-800 border border-lime-300" : "bg-lime-600 hover:bg-lime-700 text-white"}">${added ? "✅ 已在清單" : "+ 加入清單"}</button>
-                            <button type="button" data-show-guide-staff="${it.id}" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">給店員睇</button>
+                            <button type="button" data-add-guide-item="${it.id}" class="w-full px-2.5 py-2 rounded-xl text-[11px] font-bold transition ${added ? "bg-lime-100 text-lime-800 border border-lime-300" : "bg-lime-600 hover:bg-lime-700 text-white"}">${added ? "✅ 已在清單" : "+ 加入購物清單"}</button>
+                            <button type="button" data-show-guide-staff="${it.id}" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">給店員睇</button>
                           </div>
                         </td>
-                      </tr>
-                    `;
-                  }).join("")}
+                      `;
+                    }).join("")}
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -6144,6 +6248,7 @@
           state.activeBrandId = brandSelectBtn.getAttribute("data-brand-select");
           state.brandConcernFilter = "全部";
           state.brandSkinFilter = "全部";
+          state.brandCompareIds = [];
           renderItems();
           return;
         }
@@ -6175,6 +6280,43 @@
         if (brandResetBtn) {
           state.brandConcernFilter = "全部";
           state.brandSkinFilter = "全部";
+          state.brandCompareIds = [];
+          renderItems();
+          return;
+        }
+
+        const compareToggleBtn = e.target.closest("[data-compare-toggle]");
+        if (compareToggleBtn) {
+          const id = compareToggleBtn.getAttribute("data-compare-toggle");
+          const cur = Array.isArray(state.brandCompareIds) ? [...state.brandCompareIds] : [];
+          const idx = cur.indexOf(id);
+          if (idx >= 0) {
+            cur.splice(idx, 1);
+          } else {
+            cur.push(id);
+          }
+          state.brandCompareIds = cur;
+          renderItems();
+          return;
+        }
+
+        const compareClearBtn = e.target.closest("[data-compare-clear]");
+        if (compareClearBtn) {
+          state.brandCompareIds = [];
+          renderItems();
+          return;
+        }
+
+        const comparePresetBtn = e.target.closest("[data-compare-preset]");
+        if (comparePresetBtn) {
+          const count = parseInt(comparePresetBtn.getAttribute("data-compare-preset"), 10) || 2;
+          const b = getActiveBrandGuide();
+          const filtered = b.items.filter(it => {
+            if (state.brandConcernFilter !== "全部" && !it.concerns.includes(state.brandConcernFilter)) return false;
+            if (state.brandSkinFilter !== "全部" && !it.skinTypes.includes(state.brandSkinFilter)) return false;
+            return true;
+          });
+          state.brandCompareIds = filtered.slice(0, count).map(it => it.id);
           renderItems();
           return;
         }
