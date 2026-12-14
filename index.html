@@ -413,7 +413,16 @@
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="p-5 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+      <div class="p-5 overflow-y-auto text-sm text-slate-700 leading-relaxed">
+        <div id="guideHome" class="space-y-4">
+        <button type="button" id="btnOpenChangeLog" class="w-full text-left p-4 rounded-xl bg-sky-50 border border-sky-200 hover:bg-sky-100/80 transition">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-sky-950">更新</h3>
+            </div>
+            <span class="shrink-0 text-sky-700 font-bold text-lg leading-none" aria-hidden="true">›</span>
+          </div>
+        </button>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <div class="text-xs font-bold text-slate-500 uppercase">查價日期</div>
@@ -465,6 +474,12 @@
             <a href="https://www.oliveyoung.co.kr/store/amusement/award.do?awardedYear=2026" target="_blank" rel="noopener noreferrer" class="text-lime-700 hover:underline font-medium">2026 OY Awards ↗</a>
             <a href="https://www.kpanews.co.kr/news/articleView.html?idxno=267120" target="_blank" rel="noopener noreferrer" class="text-teal-700 hover:underline font-medium">大韓藥師會藥價參考 ↗</a>
           </div>
+        </div>
+        </div>
+        <div id="guideChangeLog" class="hidden space-y-3">
+          <button type="button" id="btnBackGuide" class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-slate-800">← 返回備註</button>
+          <h3 class="font-bold text-slate-900">更新</h3>
+          <div id="changeLogList" class="space-y-2"></div>
         </div>
       </div>
     </div>
@@ -642,10 +657,21 @@
         <form id="customStoreForm" class="hidden space-y-3.5">
           <input type="hidden" id="csEditId" value="" />
 
+          <div class="rounded-2xl bg-gradient-to-br from-sky-50 via-white to-emerald-50/80 border border-sky-200 p-3.5 space-y-2.5">
+            <label for="csGooglePlace" class="block text-xs font-bold text-slate-800">📍 貼上 Google 地圖連結或地址</label>
+            <textarea id="csGooglePlace" rows="3" placeholder="貼上 Google 分享文字、地圖連結或地址，例如：&#10;Tamburins 聖水旗艦店&#10;서울 성동구 연무장5길 8&#10;https://maps.app.goo.gl/…" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30"></textarea>
+            <button type="button" id="btnAiLookupGoogleStore" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-sm transition">
+              <span id="csGoogleAiBtnIcon">✨</span>
+              <span id="csGoogleAiBtnText">AI 上網查店舖同可以買咩</span>
+            </button>
+            <p class="text-[11px] text-slate-500">AI 會上網搵店名、地址、營業時間，同埋呢間店賣咩或招牌必買，再填落下面。</p>
+            <div id="csAiStatus" class="hidden rounded-xl px-3 py-2 text-xs leading-relaxed"></div>
+          </div>
+
           <!-- Store Photo Upload + AI Auto-Fill -->
           <div class="rounded-2xl bg-gradient-to-br from-violet-50/70 via-white to-sky-50/70 border border-violet-200/80 p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <label class="text-xs font-bold text-slate-800">📷 Step 1 · 上傳店舖／地圖／IG 截圖 · AI 自動查資料</label>
+              <label class="text-xs font-bold text-slate-800">📷 或者上傳店舖／地圖／IG 截圖 · AI 識圖</label>
               <button type="button" id="csClearImg" class="hidden text-[11px] text-rose-600 hover:underline font-semibold shrink-0">清除相片</button>
             </div>
             <div class="flex items-center gap-3">
@@ -664,7 +690,6 @@
                 <input id="csImgUrl" type="url" placeholder="或貼上圖片網址 https://..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
               </div>
             </div>
-            <div id="csAiStatus" class="hidden rounded-xl px-3 py-2 text-xs leading-relaxed"></div>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -3694,6 +3719,7 @@
       customStores: [],
       deletedStores: {},
       storeBuyList: {},
+      changeLog: [],
       activeBrandId: "mediheal-masks",
       brandConcernFilter: "全部",
       brandSkinFilter: "全部",
@@ -3807,6 +3833,7 @@
           if (Array.isArray(parsed.customStores)) state.customStores = parsed.customStores;
           if (parsed.deletedStores && typeof parsed.deletedStores === "object") state.deletedStores = parsed.deletedStores;
           if (parsed.storeBuyList && typeof parsed.storeBuyList === "object") state.storeBuyList = parsed.storeBuyList;
+          if (Array.isArray(parsed.changeLog)) state.changeLog = parsed.changeLog;
           if (typeof parsed.updatedAt === "number") state.updatedAt = parsed.updatedAt;
         }
       } catch (e) {
@@ -3828,7 +3855,8 @@
         customProducts: state.customProducts,
         customStores: state.customStores,
         deletedStores: state.deletedStores,
-        storeBuyList: state.storeBuyList
+        storeBuyList: state.storeBuyList,
+        changeLog: state.changeLog
       };
     }
 
@@ -3924,6 +3952,147 @@
       }
     }
 
+    function deviceEditorLabel() {
+      const ua = navigator.userAgent || "";
+      const touchMac = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+      let device = "呢部裝置";
+      if (/iPhone/i.test(ua)) device = "iPhone";
+      else if (/iPad/i.test(ua) || touchMac) device = "iPad";
+      else if (/Android/i.test(ua)) {
+        const modelMatch = ua.match(/Android[^;]*;\s*([^);]+)/i);
+        const model = modelMatch && modelMatch[1] ? modelMatch[1].replace(/\s*Build\/.*$/i, "").trim() : "";
+        const generic = !model || /^(linux|android|mobile)$/i.test(model);
+        if (/mobile/i.test(ua)) device = generic ? "Android" : model;
+        else device = generic ? "Android 平板" : model;
+      } else if (/Windows/i.test(ua)) device = "Windows";
+      else if (/Mac OS X|Macintosh/i.test(ua)) device = "Mac";
+      else if (/CrOS/i.test(ua)) device = "Chromebook";
+      else if (/Linux/i.test(ua)) device = "Linux";
+
+      let browser = "";
+      if (/Edg\/|EdgiOS/i.test(ua)) browser = "Edge";
+      else if (/OPR\/|Opera|OPT\//i.test(ua)) browser = "Opera";
+      else if (/Firefox\/|FxiOS/i.test(ua)) browser = "Firefox";
+      else if (/Chrome\/|CriOS/i.test(ua)) browser = "Chrome";
+      else if (/Safari/i.test(ua)) browser = "Safari";
+      return browser ? `${device} · ${browser}` : device;
+    }
+
+    function currentEditorLabel() {
+      const cfg = getSyncConfig();
+      const owner = cfg && cfg.owner ? String(cfg.owner).replace(/^@/, "").trim() : "";
+      return owner || deviceEditorLabel();
+    }
+
+    function stampCreated(obj) {
+      const at = Date.now();
+      obj.addedBy = currentEditorLabel();
+      obj.addedAt = at;
+      return obj;
+    }
+
+    function stampUpdated(obj, previous) {
+      obj.addedBy = (previous && previous.addedBy) || currentEditorLabel();
+      obj.addedAt = (previous && previous.addedAt) || Date.now();
+      obj.updatedBy = currentEditorLabel();
+      obj.updatedAt = Date.now();
+      return obj;
+    }
+
+    function pushChangeLog(entry) {
+      if (!Array.isArray(state.changeLog)) state.changeLog = [];
+      state.changeLog.unshift({
+        id: "log-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        at: Date.now(),
+        by: currentEditorLabel(),
+        action: entry.action,
+        kind: entry.kind,
+        targetId: entry.targetId,
+        name: entry.name
+      });
+      if (state.changeLog.length > 200) state.changeLog.length = 200;
+    }
+
+    function formatChangeTime(ts) {
+      if (!ts) return "時間未記錄";
+      const d = new Date(ts);
+      const p = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function collectChangeEntries() {
+      const entries = [];
+      const loggedAdd = new Set();
+      (Array.isArray(state.changeLog) ? state.changeLog : []).forEach(e => {
+        if (!e || !e.id) return;
+        entries.push(e);
+        if (e.action === "add" && e.targetId) loggedAdd.add(`${e.kind}:${e.targetId}`);
+      });
+      state.customProducts.forEach(p => {
+        if (!p || !p.id || loggedAdd.has("product:" + p.id)) return;
+        entries.push({
+          id: "legacy-p-" + p.id,
+          at: p.addedAt || 0,
+          by: p.addedBy || "未記錄",
+          action: "add",
+          kind: "product",
+          targetId: p.id,
+          name: p.zh || p.ko || p.id
+        });
+      });
+      state.customStores.forEach(s => {
+        if (!s || !s.id || loggedAdd.has("store:" + s.id)) return;
+        entries.push({
+          id: "legacy-s-" + s.id,
+          at: s.addedAt || 0,
+          by: s.addedBy || "未記錄",
+          action: "add",
+          kind: "store",
+          targetId: s.id,
+          name: s.zh || s.ko || s.id
+        });
+      });
+      entries.sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
+      return entries;
+    }
+
+    function renderChangeLog() {
+      const entries = collectChangeEntries();
+      const list = document.getElementById("changeLogList");
+      if (!list) return;
+      if (!entries.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500 rounded-xl border border-dashed border-slate-300 px-3 py-6 text-center">未有變更記錄。新增或修改商品、店舖之後會顯示係邊個做，並跟雲端同步。</p>`;
+        return;
+      }
+      list.innerHTML = entries.map(e => {
+        const actionLabel = e.action === "edit" ? "修改" : "新增";
+        const kindLabel = e.kind === "store" ? "店舖" : "商品";
+        const tone = e.action === "edit" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800";
+        return `
+          <article class="rounded-xl border border-slate-200 bg-white px-3 py-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${tone}">${actionLabel}${kindLabel}</span>
+                  <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(e.name || "未命名")}</span>
+                </div>
+                <p class="mt-1 text-xs text-slate-500">${escapeHtml(e.by || "未記錄")} · ${escapeHtml(formatChangeTime(e.at))}</p>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function showGuideChangeLog(open) {
+      const home = document.getElementById("guideHome");
+      const log = document.getElementById("guideChangeLog");
+      if (!home || !log) return;
+      home.classList.toggle("hidden", open);
+      log.classList.toggle("hidden", !open);
+      if (open) renderChangeLog();
+    }
+
     function formatSyncTime(ts) {
       if (!ts) return "未同步";
       try {
@@ -3997,7 +4166,10 @@
         customProducts: mergeById(primary.customProducts, secondary.customProducts, deleted),
         customStores: mergeById(primary.customStores, secondary.customStores, deletedStores),
         deletedStores,
-        storeBuyList
+        storeBuyList,
+        changeLog: mergeById(primary.changeLog, secondary.changeLog, null)
+          .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))
+          .slice(0, 200)
       };
     }
 
@@ -4014,6 +4186,7 @@
       if (Array.isArray(data.customStores)) state.customStores = data.customStores;
       if (data.deletedStores && typeof data.deletedStores === "object") state.deletedStores = data.deletedStores;
       if (data.storeBuyList && typeof data.storeBuyList === "object") state.storeBuyList = data.storeBuyList;
+      if (Array.isArray(data.changeLog)) state.changeLog = data.changeLog;
       if (typeof data.updatedAt === "number") state.updatedAt = data.updatedAt;
       const rateEl = document.getElementById("rateInput");
       if (rateEl) rateEl.value = (1 / state.rate).toFixed(2);
@@ -4728,6 +4901,8 @@
         imgFit: "contain",
         isCustom: true
       };
+      stampCreated(newProduct);
+      pushChangeLog({ action: "add", kind: "product", targetId: newProduct.id, name: newProduct.zh });
       state.customProducts.unshift(newProduct);
       state.qty[pid] = 1;
       saveState();
@@ -5870,7 +6045,8 @@
             customProducts: state.customProducts,
             customStores: state.customStores,
             deletedStores: state.deletedStores,
-            storeBuyList: state.storeBuyList
+            storeBuyList: state.storeBuyList,
+            changeLog: state.changeLog
           }, null, 2);
           const blob = new Blob([payload], { type: "application/json" });
           const url = URL.createObjectURL(blob);
@@ -5903,6 +6079,7 @@
                 if (Array.isArray(data.customStores)) state.customStores = data.customStores;
                 if (data.deletedStores && typeof data.deletedStores === "object") state.deletedStores = data.deletedStores;
                 if (data.storeBuyList && typeof data.storeBuyList === "object") state.storeBuyList = data.storeBuyList;
+                if (Array.isArray(data.changeLog)) state.changeLog = data.changeLog;
                 saveState();
                 renderAll();
                 openBudgetModal();
@@ -6132,13 +6309,8 @@
       }
     }
 
-    function buildVisionPrompt(mode) {
-      if (mode === "store") {
-        return `你是一位精通首爾聖水洞、弘大、明洞、黎泰院／漢南洞、貓用品店及韓國人氣打卡店舖嘅旅遊購物專家。
-請仔細辨識圖片中的韓國店舖（包括招牌、IG 截圖、Naver Map 截圖或店面相片），並查詢該店舖嘅準確韓文名稱、地址、營業時間及必買推薦。
-
-請只回傳一個純 JSON 物件（不要任何 markdown 說明或額外文字），欄位如下：
-{
+    function storeLookupJsonSpec() {
+      return `{
   "category": "myeongdong | seongsu | hongdae | itaewon | cats | otherStores（明洞揀 myeongdong，聖水洞揀 seongsu，弘大揀 hongdae，黎泰院／梨泰院／漢南洞揀 itaewon，寵物／貓用品店揀 cats，其餘首爾地區揀 otherStores）",
   "area": "所屬商圈地區（例如：聖水洞／弘大／明洞／黎泰院／漢南洞）",
   "zh": "中文或英文店舖名稱",
@@ -6147,8 +6319,17 @@
   "hours": "營業時間（例如：每日 11:00–21:00）",
   "phone": "韓國電話號碼（若無請填 \"\"）",
   "type": "繁體中文簡短店舖特色簡介（約 15-35 字）",
-  "buyItems": ["推薦必買商品1 韓元整數參考價（例如：蛋形護手霜 32000）", "推薦必買商品2 韓元整數參考價"]
+  "buyItems": ["呢間店實際有得買或招牌必買，繁體中文；知道先加韓元整數，例如：蛋形護手霜 32000。餐廳就寫招牌菜。唔肯定就唔好寫"]
 }`;
+    }
+
+    function buildVisionPrompt(mode) {
+      if (mode === "store") {
+        return `你是一位精通首爾聖水洞、弘大、明洞、黎泰院／漢南洞、貓用品店及韓國人氣打卡店舖嘅旅遊購物專家。
+請仔細辨識圖片中的韓國店舖（包括招牌、IG 截圖、Naver Map 截圖或店面相片），並查詢該店舖嘅準確韓文名稱、地址、營業時間及必買推薦。
+
+請只回傳一個純 JSON 物件（不要任何 markdown 說明或額外文字），欄位如下：
+${storeLookupJsonSpec()}`;
       }
       return `你是一位精通韓國美妝、Olive Young、Daiso、韓國藥局（약국）、超市（Lotte Mart／E-Mart）及首爾潮流購物嘅香港／澳門旅遊購物專家。
 請仔細辨識圖片中的韓國商品（包括包裝上的韓文、英文、容量、品牌、IG 截圖文字等），並盡量提供其在韓國當地嘅最新參考售價及產品詳細資料。
@@ -6252,6 +6433,182 @@
       }
       const errDetail = (lastErr && (lastErr.message || (typeof lastErr === "object" ? JSON.stringify(lastErr) : String(lastErr)))) || "未知錯誤";
       throw new Error(`內置免費 AI 暫時不可用（${errDetail}）。建議按上面「切換／自訂 Key」拎個免信用卡 Groq 或 OpenRouter Key`);
+    }
+
+    async function callPuterTextSearch(promptText) {
+      const puterSdk = await ensurePuterReady();
+      const attempts = [
+        { label: "Puter · GPT-4o Mini 上網", opts: { model: "gpt-4o-mini", tools: [{ type: "web_search" }] }, usedSearch: true },
+        { label: "Puter · Gemini Flash 上網", opts: { model: "gemini-2.5-flash", tools: [{ type: "web_search" }] }, usedSearch: true },
+        { label: "Puter · 免費文字 AI", opts: { model: "gemini-3.5-flash-lite" }, usedSearch: false }
+      ];
+      let lastErr = null;
+      for (const att of attempts) {
+        try {
+          const resp = await puterSdk.ai.chat(promptText, att.opts);
+          const text = extractPuterResponseText(resp);
+          if (!text) throw new Error("AI 未回傳文字內容");
+          return { data: extractJsonObject(text), model: att.label, usedSearch: att.usedSearch };
+        } catch (err) {
+          lastErr = err;
+          const msg = String((err && (err.message || err.code || JSON.stringify(err))) || err || "");
+          if (/balance|funding|insufficient|credit|402|upgrade|payment|usage_limited/i.test(msg)) {
+            const panel = document.getElementById("aiKeyConfigPanel");
+            if (panel) panel.classList.remove("hidden");
+            throw new Error("Puter 內置免費額度已用完（唔使畀錢升級！）。請喺上面「切換／自訂 Key」點 Groq 或 OpenRouter 拎免費 Key（完全免信用卡、每日免費幾十至幾百次）貼落去即可繼續用！");
+          }
+          if (/cancel|closed|popup|blocked|abort|denied/i.test(msg)) {
+            throw new Error("登入視窗被關閉或阻擋。請允許彈出視窗完成免費登入，或按上面「切換／自訂 Key」貼上免信用卡 Groq／OpenRouter Key");
+          }
+        }
+      }
+      const errDetail = (lastErr && (lastErr.message || (typeof lastErr === "object" ? JSON.stringify(lastErr) : String(lastErr)))) || "未知錯誤";
+      throw new Error(`上網查店舖暫時不可用（${errDetail}）`);
+    }
+
+    async function callGeminiTextSearch(apiKey, promptText) {
+      const parts = [{ text: promptText }];
+      let lastErr = null;
+      const triedModels = [];
+      for (const model of GEMINI_MODELS) {
+        triedModels.push(model);
+        try {
+          const res = await invokeGeminiSingle(apiKey, model, parts, true);
+          return { data: extractJsonObject(res.text), model: res.model, usedSearch: res.usedSearch };
+        } catch (err) {
+          lastErr = err;
+          const msg = String(err.message || "");
+          if (err.status === 401 || /API_KEY_INVALID|API key not valid|invalid api key/i.test(msg)) {
+            throw new Error("Gemini API Key 無效，請檢查有無複製漏字");
+          }
+          if (err.status === 400 || err.status === 403 || /search|grounding|tool|billing|not available/i.test(msg)) {
+            try {
+              const res2 = await invokeGeminiSingle(apiKey, model, parts, false);
+              return { data: extractJsonObject(res2.text), model: res2.model, usedSearch: false };
+            } catch (err2) {
+              lastErr = err2;
+              if (err2.status === 404 || err2.status === 429 || err2.status === 403) continue;
+            }
+          }
+          if (err.status === 404 || err.status === 429 || err.status === 503) continue;
+        }
+      }
+      const discovered = await discoverFallbackModel(apiKey);
+      if (discovered && !triedModels.includes(discovered)) {
+        try {
+          const res = await invokeGeminiSingle(apiKey, discovered, parts, true);
+          return { data: extractJsonObject(res.text), model: res.model, usedSearch: res.usedSearch };
+        } catch (e1) {
+          const res2 = await invokeGeminiSingle(apiKey, discovered, parts, false);
+          return { data: extractJsonObject(res2.text), model: res2.model, usedSearch: false };
+        }
+      }
+      throw lastErr || new Error("AI 上網查店舖失敗，請稍後再試");
+    }
+
+    async function callOpenAiCompatibleText(endpoint, apiKey, models, promptText, extraHeaders, useWebPlugin) {
+      let lastErr = null;
+      for (const model of models) {
+        const attempts = useWebPlugin ? [true, false] : [false];
+        for (const withWeb of attempts) {
+          try {
+            const body = {
+              model,
+              messages: [{ role: "user", content: promptText }],
+              temperature: 0.2
+            };
+            if (withWeb) body.plugins = [{ id: "web", max_results: 5 }];
+            const res = await fetch(endpoint, {
+              method: "POST",
+              headers: Object.assign({
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${apiKey}`
+              }, extraHeaders || {}),
+              body: JSON.stringify(body)
+            });
+            const json = await res.json().catch(() => ({}));
+            if (!res.ok || (json && json.error)) {
+              const msg = (json && json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
+              if (res.status === 401) throw new Error("API Key 無效或已過期，請檢查有無複製完整");
+              if (withWeb) continue;
+              const err = new Error(msg);
+              err.status = res.status;
+              throw err;
+            }
+            const content = json && json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
+            const text = typeof content === "string"
+              ? content
+              : Array.isArray(content) ? content.map(c => c.text || "").join("\n") : "";
+            if (!text) throw new Error("AI 未回傳文字內容");
+            return { data: extractJsonObject(text), model, usedSearch: withWeb };
+          } catch (err) {
+            lastErr = err;
+            if (/API Key 無效/.test(err.message || "")) throw err;
+            if (!withWeb) break;
+          }
+        }
+      }
+      throw lastErr || new Error("AI 暫時無法回應，請稍後再試");
+    }
+
+    function buildStoreWebPrompt(sourceText) {
+      return `你是一位精通首爾聖水洞、弘大、明洞、黎泰院／漢南洞、貓用品店及韓國人氣店舖嘅旅遊購物專家。
+用戶貼咗 Google 地圖連結、Google 分享文字或地址。請上網搜尋呢間店嘅真實資料，包括店名、韓文名、地址、營業時間、電話，以及呢間店實際賣咩、招牌或人氣必買。
+唔好憑空捏造。搵唔到嘅欄位留空字串；buyItems 搵唔到就回傳空陣列。短連結解唔開時，用文字入面嘅店名同地址再搜。
+
+請只回傳一個純 JSON 物件（不要任何 markdown 說明或額外文字），欄位如下：
+${storeLookupJsonSpec()}
+
+用戶貼上嘅內容：
+${sourceText}`;
+    }
+
+    async function callStoreWebLookup(sourceText) {
+      const promptText = buildStoreWebPrompt(sourceText);
+      const apiKey = getGeminiApiKey();
+      const provider = detectAiProvider(apiKey);
+      if (provider.id === "puter") return await callPuterTextSearch(promptText);
+      if (provider.id === "gemini") return await callGeminiTextSearch(apiKey, promptText);
+      if (provider.id === "openrouter") {
+        const models = await getOpenRouterFreeVisionModels();
+        return await callOpenAiCompatibleText(
+          "https://openrouter.ai/api/v1/chat/completions",
+          apiKey,
+          models,
+          promptText,
+          {
+            "HTTP-Referer": location.href.startsWith("http") ? location.href : "https://joeychang37.github.io/kr-shopping-list/",
+            "X-Title": "Korea Shopping List"
+          },
+          true
+        );
+      }
+      return await callOpenAiCompatibleText(
+        "https://api.groq.com/openai/v1/chat/completions",
+        apiKey,
+        GROQ_VISION_MODELS,
+        promptText,
+        null,
+        false
+      );
+    }
+
+    function applyStoreAiData(data) {
+      if (!data || typeof data !== "object") return;
+      if (data.category && STORE_TAB_KEYS.includes(data.category)) {
+        setFieldValueWithFlash("csCategory", data.category);
+      }
+      setFieldValueWithFlash("csArea", data.area);
+      setFieldValueWithFlash("csZh", data.zh);
+      setFieldValueWithFlash("csKo", data.ko);
+      setFieldValueWithFlash("csAddress", data.address);
+      setFieldValueWithFlash("csHours", data.hours);
+      setFieldValueWithFlash("csPhone", data.phone);
+      setFieldValueWithFlash("csType", data.type);
+      if (Array.isArray(data.buyItems) && data.buyItems.length) {
+        const lines = data.buyItems.map(x => String(x || "").trim()).filter(Boolean);
+        if (lines.length) setFieldValueWithFlash("csBuyItems", lines.join("\n"));
+      }
     }
 
     async function getOpenRouterFreeVisionModels() {
@@ -6594,20 +6951,7 @@
 
       try {
         const { data, model, usedSearch } = await callVisionAiLookup("store", aiImg, imgUrlVal);
-        const validCats = STORE_TAB_KEYS;
-        if (data.category && validCats.includes(data.category)) {
-          setFieldValueWithFlash("csCategory", data.category);
-        }
-        setFieldValueWithFlash("csArea", data.area);
-        setFieldValueWithFlash("csZh", data.zh);
-        setFieldValueWithFlash("csKo", data.ko);
-        setFieldValueWithFlash("csAddress", data.address);
-        setFieldValueWithFlash("csHours", data.hours);
-        setFieldValueWithFlash("csPhone", data.phone);
-        setFieldValueWithFlash("csType", data.type);
-        if (Array.isArray(data.buyItems) && data.buyItems.length) {
-          setFieldValueWithFlash("csBuyItems", data.buyItems.map(x => String(x || "").trim()).filter(Boolean).join("\n"));
-        }
+        applyStoreAiData(data);
 
         const searchBadge = usedSearch ? "（已連網核對地址）" : "（視覺辨識）";
         setAiStatusBox("csAiStatus", "success", `✅ <strong>AI 已自動查好店舖資料！</strong>${searchBadge}<br><span class="text-[11px] opacity-80">核對後按「加入店舖清單」即可！（${escapeHtml(model)}）</span>`);
@@ -6619,6 +6963,53 @@
         btn.disabled = false;
         icon.textContent = "✨";
         text.textContent = "AI 識圖自動查店舖";
+      }
+    }
+
+    async function runAiGoogleStoreLookup() {
+      if (aiLookupBusy) return;
+      const source = document.getElementById("csGooglePlace").value.trim();
+      if (!source) {
+        setAiStatusBox("csAiStatus", "warn", "👆 請先貼上 Google 地圖連結、分享文字或地址，再按 AI 上網查。");
+        return;
+      }
+
+      const provider = detectAiProvider(getGeminiApiKey());
+      aiLookupBusy = true;
+      const btn = document.getElementById("btnAiLookupGoogleStore");
+      const icon = document.getElementById("csGoogleAiBtnIcon");
+      const text = document.getElementById("csGoogleAiBtnText");
+      btn.disabled = true;
+      icon.textContent = "⏳";
+      text.textContent = "上網查緊…";
+      setAiStatusBox(
+        "csAiStatus",
+        "loading",
+        provider.id === "puter"
+          ? "🔍 正在用<strong>內置免費 AI</strong>上網查呢間店嘅資料同可以買咩…（首次使用如彈出 Puter 免費登入框，點一下完成即可）"
+          : `🔍 正在用 <strong>${escapeHtml(provider.label)}</strong> 上網查店舖資料同可以買咩…`
+      );
+
+      try {
+        const { data, model, usedSearch } = await callStoreWebLookup(source);
+        applyStoreAiData(data);
+        const hasName = !!(data && (data.zh || data.ko));
+        if (!hasName) {
+          setAiStatusBox("csAiStatus", "warn", "搵唔到明確店舖。試下連店名同地址一齊貼，唔好只貼一條短連結。");
+          return;
+        }
+        const buyCount = Array.isArray(data.buyItems) ? data.buyItems.map(x => String(x || "").trim()).filter(Boolean).length : 0;
+        const searchBadge = usedSearch ? "已上網查" : "未能確認已連網，請核對資料";
+        const buyNote = buyCount ? `已填 ${buyCount} 項可以買` : "未搵到明確可以買嘅項目，可以自己補";
+        setAiStatusBox("csAiStatus", "success", `✅ <strong>已填好店舖資料。</strong>${escapeHtml(searchBadge)}，${escapeHtml(buyNote)}。<br><span class="text-[11px] opacity-80">核對後按「加入店舖清單」即可。（${escapeHtml(model)}）</span>`);
+        showToast("✨ 已按 Google 地址填好店舖");
+      } catch (err) {
+        setAiStatusBox("csAiStatus", "error", `⚠️ 上網查店舖失敗：${escapeHtml(err.message || "未知錯誤")}`);
+      } finally {
+        aiLookupBusy = false;
+        btn.disabled = false;
+        icon.textContent = "✨";
+        text.textContent = "AI 上網查店舖同可以買咩";
       }
     }
 
@@ -6803,6 +7194,7 @@
       document.getElementById("csType").value = s.type || "";
       const existingBuy = getStoreBuyItems(s.id);
       document.getElementById("csBuyItems").value = existingBuy.map(it => it.priceKrw > 0 ? `${it.text} ${it.priceKrw}` : it.text).join("\n");
+      document.getElementById("csGooglePlace").value = "";
       document.getElementById("csImgUrl").value = s.img && !s.img.startsWith("data:") ? s.img : "";
       pendingStoreImg = s.img || null;
       pendingStoreAiImg = s.img && s.img.startsWith("data:") ? s.img : null;
@@ -7024,6 +7416,7 @@
       });
       document.getElementById("btnAiLookupProduct").addEventListener("click", runAiProductLookup);
       document.getElementById("btnAiLookupStore").addEventListener("click", runAiStoreLookup);
+      document.getElementById("btnAiLookupGoogleStore").addEventListener("click", runAiGoogleStoreLookup);
 
       // Clipboard paste image support when Add modal is open
       document.addEventListener("paste", (e) => {
@@ -7133,9 +7526,15 @@
 
         if (editId) {
           const idx = state.customProducts.findIndex(x => x.id === editId);
-          if (idx >= 0) state.customProducts[idx] = itemObj;
+          if (idx >= 0) {
+            stampUpdated(itemObj, state.customProducts[idx]);
+            state.customProducts[idx] = itemObj;
+          }
+          pushChangeLog({ action: "edit", kind: "product", targetId: itemObj.id, name: zh });
           showToast("已更新「" + zh + "」");
         } else {
+          stampCreated(itemObj);
+          pushChangeLog({ action: "add", kind: "product", targetId: itemObj.id, name: zh });
           state.customProducts.unshift(itemObj);
           if (SHOP_STORE_KEYS.includes(store)) {
             if (state.activeStore !== "shops") {
@@ -7195,13 +7594,19 @@
 
         if (editId) {
           const idx = state.customStores.findIndex(x => x.id === editId);
-          if (idx >= 0) state.customStores[idx] = storeObj;
+          if (idx >= 0) {
+            stampUpdated(storeObj, state.customStores[idx]);
+            state.customStores[idx] = storeObj;
+          }
+          pushChangeLog({ action: "edit", kind: "store", targetId: storeObj.id, name: zh });
           // Preserve bought status for matching text lines
           const oldMap = {};
           getStoreBuyItems(storeId).forEach(it => { oldMap[it.text] = it.bought; });
           state.storeBuyList[storeId] = buyLines.map(it => ({ ...it, bought: !!oldMap[it.text] }));
           showToast("已更新店舖「" + zh + "」");
         } else {
+          stampCreated(storeObj);
+          pushChangeLog({ action: "add", kind: "store", targetId: storeObj.id, name: zh });
           state.customStores.unshift(storeObj);
           if (buyLines.length) {
             state.storeBuyList[storeId] = buyLines;
@@ -7265,7 +7670,12 @@
         setSyncModalStatus("warn", "已中斷此裝置嘅自動雲端同步。");
         showToast("已中斷此裝置雲端同步");
       });
-      document.getElementById("btnOpenGuide").addEventListener("click", () => openModal("guideModal"));
+      document.getElementById("btnOpenGuide").addEventListener("click", () => {
+        showGuideChangeLog(false);
+        openModal("guideModal");
+      });
+      document.getElementById("btnOpenChangeLog").addEventListener("click", () => showGuideChangeLog(true));
+      document.getElementById("btnBackGuide").addEventListener("click", () => showGuideChangeLog(false));
       document.getElementById("btnOpenBudget").addEventListener("click", openBudgetModal);
 
       // Converter interactions
