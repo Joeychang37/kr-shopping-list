@@ -561,11 +561,13 @@
                 <option value="oliveyoung">Olive Young</option>
                 <option value="daiso">Daiso</option>
                 <option value="pharmacy">藥局 약국</option>
+                <option value="other">超市</option>
                 <option value="popup">IG 快閃</option>
-                <option value="other">其他店舖</option>
                 <option value="myeongdong">明洞</option>
                 <option value="seongsu">聖水洞</option>
                 <option value="hongdae">弘大</option>
+                <option value="itaewon">黎泰院</option>
+                <option value="otherStores">其他店舖</option>
               </select>
             </div>
             <div>
@@ -672,8 +674,9 @@
                 <option value="myeongdong">明洞</option>
                 <option value="seongsu">聖水洞</option>
                 <option value="hongdae">弘大</option>
+                <option value="itaewon">黎泰院（含漢南洞）</option>
+                <option value="otherStores">其他店舖（江南／汝矣島／益善洞等）</option>
                 <option value="cats">首爾貓用品店</option>
-                <option value="otherStores">其他店舖（江南／漢南洞等）</option>
               </select>
             </div>
             <div>
@@ -3656,16 +3659,18 @@
       oliveyoung: { label: "Olive Young", color: "bg-gradient-to-r from-lime-600 to-emerald-600 text-white shadow-lime-500/20", idle: "bg-lime-50/90 text-lime-800 border-lime-200/80 hover:bg-lime-100/80" },
       daiso: { label: "Daiso", color: "bg-gradient-to-r from-red-500 to-rose-500 text-white shadow-red-500/20", idle: "bg-red-50/85 text-red-700 border-red-200/80 hover:bg-red-100/80" },
       pharmacy: { label: "藥局 약국", color: "bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-teal-500/20", idle: "bg-teal-50/90 text-teal-800 border-teal-200/80 hover:bg-teal-100/80" },
-      other: { label: "其他店舖", color: "bg-gradient-to-r from-violet-500 to-indigo-500 text-white shadow-violet-500/20", idle: "bg-violet-50/85 text-violet-800 border-violet-200/80 hover:bg-violet-100/80" }
+      other: { label: "超市", color: "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-amber-500/20", idle: "bg-amber-50/90 text-amber-800 border-amber-200/80 hover:bg-amber-100/80" }
     };
     const DISTRICT_SUB_META = {
       myeongdong: { label: "明洞", color: "bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-pink-500/20", idle: "bg-pink-50/85 text-pink-800 border-pink-200/80 hover:bg-pink-100/80" },
       seongsu: { label: "聖水洞", color: "bg-gradient-to-r from-sky-500 to-blue-500 text-white shadow-sky-500/20", idle: "bg-sky-50/90 text-sky-800 border-sky-200/80 hover:bg-sky-100/80" },
-      hongdae: { label: "弘大", color: "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-orange-500/20", idle: "bg-orange-50/90 text-orange-800 border-orange-200/80 hover:bg-orange-100/80" }
+      hongdae: { label: "弘大", color: "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-orange-500/20", idle: "bg-orange-50/90 text-orange-800 border-orange-200/80 hover:bg-orange-100/80" },
+      itaewon: { label: "黎泰院", color: "bg-gradient-to-r from-purple-500 to-violet-500 text-white shadow-purple-500/20", idle: "bg-purple-50/90 text-purple-800 border-purple-200/80 hover:bg-purple-100/80" },
+      otherStores: { label: "其他店舖", color: "bg-gradient-to-r from-indigo-500 to-blue-500 text-white shadow-indigo-500/20", idle: "bg-indigo-50/85 text-indigo-800 border-indigo-200/80 hover:bg-indigo-100/80" }
     };
-    const SHOP_STORE_KEYS = ["oliveyoung", "daiso", "pharmacy", "other", "otherStores"];
-    const DISTRICT_KEYS = ["myeongdong", "seongsu", "hongdae"];
-    const STORE_TAB_KEYS = ["myeongdong", "seongsu", "hongdae", "cats", "otherStores"];
+    const SHOP_STORE_KEYS = ["oliveyoung", "daiso", "pharmacy", "other"];
+    const DISTRICT_KEYS = ["myeongdong", "seongsu", "hongdae", "itaewon", "otherStores"];
+    const STORE_TAB_KEYS = ["myeongdong", "seongsu", "hongdae", "itaewon", "otherStores", "cats"];
 
     const SUBTAGS = ["全部", "自訂", "原本清單", "保濕／補水", "淡黑眼圈／眼周", "旅行／日常", "一般藥", "快閃贈品"];
 
@@ -3708,16 +3713,29 @@
       return getAllProducts().filter(p => !!state.deleted[p.id]);
     }
 
+    function resolveStoreCategory(s) {
+      const cat = s.category || "otherStores";
+      if (cat !== "otherStores") return cat;
+      const hay = [s.area, s.address, s.zh, s.ko].join(" ").toLowerCase();
+      if (/明洞|명동|myeongdong/.test(hay)) return "myeongdong";
+      if (/聖水|성수|seongsu/.test(hay)) return "seongsu";
+      if (/弘大|홍대|延南|연남|合井|합정|hongdae/.test(hay)) return "hongdae";
+      if (/黎泰院|梨泰院|이태원|漢南|한남|itaewon|hannam/.test(hay)) return "itaewon";
+      return "otherStores";
+    }
+
     function getAllStores() {
       return [
-        ...state.customStores,
+        ...state.customStores.map(s => ({ ...s, category: resolveStoreCategory(s) })),
         ...SEONGSU_STORES.map(s => ({ ...s, category: "seongsu" })),
         ...CAT_STORES.map(s => ({ ...s, category: "cats" }))
       ];
     }
 
     function getStoresByTab(tabKey) {
-      const custom = state.customStores.filter(s => s.category === tabKey && !state.deletedStores[s.id]);
+      const custom = state.customStores
+        .filter(s => !state.deletedStores[s.id] && resolveStoreCategory(s) === tabKey)
+        .map(s => ({ ...s, category: resolveStoreCategory(s) }));
       if (tabKey === "seongsu") {
         return [...custom, ...SEONGSU_STORES.filter(s => !state.deletedStores[s.id]).map(s => ({ ...s, category: "seongsu" }))];
       }
@@ -4366,8 +4384,8 @@
       if (store === "popup") {
         return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-fuchsia-100/90 text-fuchsia-800">IG 快閃</span>';
       }
-      if (store === "other" || store === "otherStores") {
-        return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-100/90 text-violet-800">其他店舖</span>';
+      if (store === "other") {
+        return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100/90 text-amber-900">超市</span>';
       }
       if (store === "myeongdong") {
         return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100/90 text-rose-800">明洞</span>';
@@ -4378,14 +4396,17 @@
       if (store === "hongdae") {
         return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100/90 text-orange-800">弘大</span>';
       }
+      if (store === "itaewon") {
+        return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100/90 text-purple-800">黎泰院</span>';
+      }
+      if (store === "otherStores") {
+        return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100/90 text-indigo-800">其他店舖</span>';
+      }
       return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100/90 text-teal-900">藥局 약국</span>';
     }
 
     function getShopSubCount(subKey) {
       const activeList = getActiveProducts();
-      if (subKey === "other") {
-        return activeList.filter(p => p.store === "other" || p.store === "otherStores").length + getStoresByTab("otherStores").length;
-      }
       return activeList.filter(p => p.store === subKey).length;
     }
 
@@ -4510,22 +4531,19 @@
       } else if (state.activeStore === "shops" && state.activeShopSub === "other") {
         box.classList.remove("hidden");
         box.innerHTML = `
-          <div class="rounded-2xl bg-violet-50 border border-violet-200 p-4 text-xs sm:text-sm text-violet-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs sm:text-sm text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <strong>其他店舖</strong>：整合其他商店必買商品及自訂店舖（江南、漢南洞、汝矣島、益善洞等），可以加商品亦可以加店舖清單！
+              <strong>超市（Lotte Mart · E-Mart · Homeplus 等）</strong>：記錄韓國超市必買零食、泡麵、手信同日用品，上傳相片即可用 AI 自動填資料！
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-quick-add="product" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition">+ 新增商品</button>
-              <button type="button" data-quick-add="store" class="px-3 py-1.5 rounded-xl bg-white hover:bg-violet-100 text-violet-800 border border-violet-200 text-xs font-bold transition">+ 新增店舖</button>
-            </div>
+            <button type="button" data-quick-add="product" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">+ 新增超市商品</button>
           </div>
         `;
       } else if (state.activeStore === "districts" && !state.activeDistrictSub) {
         box.classList.remove("hidden");
         box.innerHTML = `
-          <div class="rounded-2xl bg-gradient-to-r from-rose-50/90 via-sky-50/90 to-orange-50/90 border border-sky-200/80 p-4 text-xs sm:text-sm text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="rounded-2xl bg-gradient-to-r from-rose-50/90 via-sky-50/90 to-purple-50/90 border border-sky-200/80 p-4 text-xs sm:text-sm text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <strong>熱門商圈（明洞 · 聖水洞 · 弘大）</strong>：一齊顯示三個商圈嘅所有店舖同必買清單，亦可點上方「明洞／聖水洞／弘大」收窄查看單一區域。
+              <strong>首爾商圈（明洞 · 聖水洞 · 弘大 · 黎泰院 · 其他店舖）</strong>：一齊顯示各商圈嘅店舖同必買清單，亦可點上方子按鈕收窄查看單一區域。
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" data-quick-add="store" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">+ 新增店舖</button>
@@ -4572,6 +4590,32 @@
             </div>
           </div>
         `;
+      } else if (state.activeStore === "districts" && state.activeDistrictSub === "itaewon") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div class="rounded-2xl bg-purple-50 border border-purple-200 p-4 text-xs sm:text-sm text-purple-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <strong>黎泰院（이태원 · 含漢南洞）</strong>：可以新增黎泰院／漢南洞選物店、香氛店、潮牌同 Cafe（含地址＋「呢間店買咩」清單）或者必買商品！
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-quick-add="store" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition">+ 新增店舖</button>
+              <button type="button" data-quick-add="product" class="px-3 py-1.5 rounded-xl bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold transition">+ 新增商品</button>
+            </div>
+          </div>
+        `;
+      } else if (state.activeStore === "districts" && state.activeDistrictSub === "otherStores") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-4 text-xs sm:text-sm text-indigo-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <strong>其他店舖（首爾其他地區）</strong>：江南、汝矣島、益善洞、蠶室等其他首爾商圈店舖（若地址屬明洞／聖水洞／弘大／黎泰院會自動歸類至對應商圈）。
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-quick-add="store" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+ 新增店舖</button>
+              <button type="button" data-quick-add="product" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition">+ 新增商品</button>
+            </div>
+          </div>
+        `;
       } else if (state.activeStore === "cats") {
         box.classList.remove("hidden");
         box.innerHTML = `
@@ -4600,8 +4644,6 @@
         if (state.activeStore === "shops") {
           if (!state.activeShopSub) {
             if (!SHOP_STORE_KEYS.includes(p.store)) return false;
-          } else if (state.activeShopSub === "other") {
-            if (p.store !== "other" && p.store !== "otherStores") return false;
           } else if (p.store !== state.activeShopSub) {
             return false;
           }
@@ -5166,8 +5208,9 @@
       myeongdong: { label: "明洞", chip: "bg-rose-100 text-rose-800 border-rose-200", goBtn: "bg-rose-600 hover:bg-rose-700" },
       seongsu: { label: "聖水洞", chip: "bg-sky-100 text-sky-800 border-sky-200", goBtn: "bg-sky-600 hover:bg-sky-700" },
       hongdae: { label: "弘大", chip: "bg-orange-100 text-orange-800 border-orange-200", goBtn: "bg-orange-600 hover:bg-orange-700" },
+      itaewon: { label: "黎泰院", chip: "bg-purple-100 text-purple-800 border-purple-200", goBtn: "bg-purple-600 hover:bg-purple-700" },
       cats: { label: "首爾貓用品店", chip: "bg-amber-100 text-amber-800 border-amber-200", goBtn: "bg-amber-500 hover:bg-amber-600" },
-      otherStores: { label: "其他店舖", chip: "bg-violet-100 text-violet-800 border-violet-200", goBtn: "bg-violet-600 hover:bg-violet-700" }
+      otherStores: { label: "其他店舖", chip: "bg-indigo-100 text-indigo-800 border-indigo-200", goBtn: "bg-indigo-600 hover:bg-indigo-700" }
     };
 
     function renderStoreCardHtml(c) {
@@ -5289,7 +5332,7 @@
         const districtProducts = getActiveProducts().filter(p => targetKeys.includes(p.store));
         const themeKey = state.activeStore === "cats" ? "cats" : (state.activeDistrictSub || "seongsu");
         const tabTheme = STORE_CARD_THEMES[themeKey] || STORE_CARD_THEMES.seongsu;
-        const spotLabel = state.activeStore === "districts" && !state.activeDistrictSub ? "商圈（明洞·聖水洞·弘大）" : tabTheme.label;
+        const spotLabel = state.activeStore === "districts" && !state.activeDistrictSub ? "商圈（明洞·聖水洞·弘大·黎泰院·其他）" : tabTheme.label;
         const goBtn = tabTheme.goBtn;
         filterSection.classList.add("hidden");
         emptyState.classList.add("hidden");
@@ -5322,16 +5365,6 @@
 
       filterSection.classList.remove("hidden");
       const filtered = getFilteredProducts();
-      const q = state.searchQuery.trim().toLowerCase();
-      const includeOtherStores = state.activeStore === "shops" && (!state.activeShopSub || state.activeShopSub === "other");
-      const otherStoresList = includeOtherStores
-        ? getStoresByTab("otherStores").filter(s => {
-            if (state.activeTag !== "全部" || state.statusFilter !== "all") return false;
-            if (!q) return true;
-            const hay = [s.zh, s.ko, s.area, s.address, s.type].join(" ").toLowerCase();
-            return hay.includes(q);
-          })
-        : [];
       const totalForView = state.activeStore === "shops"
         ? (state.activeShopSub ? getShopSubCount(state.activeShopSub) : getStoreCount("shops"))
         : getStoreCount(state.activeStore);
@@ -5343,25 +5376,16 @@
       if (deletedCount > 0) {
         btnRestoreDeleted.textContent = `已刪除 ${deletedCount} 件（點此還原）`;
       }
-      const shownTotal = filtered.length + otherStoresList.length;
-      const extraStoreBtn = (state.activeStore === "shops" && state.activeShopSub === "other")
-        ? `<button type="button" data-quick-add="store" class="ml-1.5 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white hover:bg-violet-50 text-violet-800 border border-violet-200 text-xs font-bold transition">+ 新增店舖</button>`
-        : "";
-      const countText = otherStoresList.length > 0
-        ? `顯示 ${filtered.length} 件商品 · ${otherStoresList.length} 間其他店舖`
-        : `顯示 ${shownTotal} / ${totalForView} 件商品`;
-      resultsMeta.innerHTML = `${countText} <button type="button" data-quick-add="product" class="ml-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs font-bold transition shadow-2xs">+ 新增商品</button>${extraStoreBtn}`;
+      resultsMeta.innerHTML = `顯示 ${filtered.length} / ${totalForView} 件商品 <button type="button" data-quick-add="product" class="ml-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs font-bold transition shadow-2xs">+ 新增商品</button>`;
 
-      if (shownTotal === 0) {
+      if (filtered.length === 0) {
         grid.innerHTML = "";
         emptyState.classList.remove("hidden");
         return;
       }
       emptyState.classList.add("hidden");
 
-      const storesHtml = otherStoresList.map(renderStoreCardHtml).join("");
-      const productsHtml = filtered.map(renderProductCardHtml).join("");
-      grid.innerHTML = productsHtml + storesHtml;
+      grid.innerHTML = filtered.map(renderProductCardHtml).join("");
     }
 
     function storeTopBarClass(store) {
@@ -5370,10 +5394,11 @@
         daiso: "from-red-400 via-rose-400 to-pink-400",
         pharmacy: "from-teal-400 via-cyan-400 to-sky-400",
         popup: "from-fuchsia-400 via-pink-400 to-rose-400",
-        other: "from-violet-400 via-purple-400 to-indigo-400",
+        other: "from-amber-400 via-orange-400 to-yellow-400",
         myeongdong: "from-rose-400 via-pink-400 to-amber-300",
         seongsu: "from-sky-400 via-cyan-400 to-teal-400",
         hongdae: "from-orange-400 via-amber-400 to-rose-400",
+        itaewon: "from-purple-400 via-violet-400 to-fuchsia-400",
         cats: "from-amber-400 via-yellow-400 to-orange-400",
         otherStores: "from-indigo-400 via-sky-400 to-teal-400"
       };
@@ -5663,10 +5688,12 @@
         { key: "daiso", name: "Daiso", badge: "bg-red-100 text-red-700" },
         { key: "pharmacy", name: "藥局 약국", badge: "bg-teal-100 text-teal-800" },
         { key: "popup", name: "IG 快閃", badge: "bg-fuchsia-100 text-fuchsia-800" },
-        { key: "other", name: "其他店舖", badge: "bg-violet-100 text-violet-800" },
+        { key: "other", name: "超市", badge: "bg-amber-100 text-amber-900" },
         { key: "myeongdong", name: "明洞", badge: "bg-rose-100 text-rose-800" },
         { key: "seongsu", name: "聖水洞", badge: "bg-sky-100 text-sky-800" },
-        { key: "hongdae", name: "弘大", badge: "bg-orange-100 text-orange-800" }
+        { key: "hongdae", name: "弘大", badge: "bg-orange-100 text-orange-800" },
+        { key: "itaewon", name: "黎泰院", badge: "bg-purple-100 text-purple-800" },
+        { key: "otherStores", name: "其他店舖", badge: "bg-indigo-100 text-indigo-800" }
       ];
 
       let totalBoughtKrw = 0;
@@ -5677,7 +5704,7 @@
       const deletedProducts = getDeletedProducts();
       const storeRows = stores.map(s => {
         const items = activeProducts.filter(p => p.store === s.key);
-        if (["other", "myeongdong", "seongsu", "hongdae"].includes(s.key) && items.length === 0) return "";
+        if (["other", "myeongdong", "seongsu", "hongdae", "itaewon", "otherStores"].includes(s.key) && items.length === 0) return "";
         let bKrw = 0, aKrw = 0, bCnt = 0;
         items.forEach(p => {
           const sub = p.excludeFromBudget ? 0 : getEffectivePrice(p) * getQty(p.id);
@@ -6107,13 +6134,13 @@
 
     function buildVisionPrompt(mode) {
       if (mode === "store") {
-        return `你是一位精通首爾聖水洞、弘大、明洞、漢南洞、貓用品店及韓國人氣打卡店舖嘅旅遊購物專家。
+        return `你是一位精通首爾聖水洞、弘大、明洞、黎泰院／漢南洞、貓用品店及韓國人氣打卡店舖嘅旅遊購物專家。
 請仔細辨識圖片中的韓國店舖（包括招牌、IG 截圖、Naver Map 截圖或店面相片），並查詢該店舖嘅準確韓文名稱、地址、營業時間及必買推薦。
 
 請只回傳一個純 JSON 物件（不要任何 markdown 說明或額外文字），欄位如下：
 {
-  "category": "myeongdong | seongsu | hongdae | cats | otherStores（明洞揀 myeongdong，聖水洞揀 seongsu，弘大揀 hongdae，寵物／貓用品店揀 cats，其餘首爾地區揀 otherStores）",
-  "area": "所屬商圈地區（例如：聖水洞／弘大／明洞／漢南洞）",
+  "category": "myeongdong | seongsu | hongdae | itaewon | cats | otherStores（明洞揀 myeongdong，聖水洞揀 seongsu，弘大揀 hongdae，黎泰院／梨泰院／漢南洞揀 itaewon，寵物／貓用品店揀 cats，其餘首爾地區揀 otherStores）",
+  "area": "所屬商圈地區（例如：聖水洞／弘大／明洞／黎泰院／漢南洞）",
   "zh": "中文或英文店舖名稱",
   "ko": "準確韓文店名（用於給的士司機睇及 Naver Map 搜尋）",
   "address": "完整韓文道路名地址（例如：서울 성동구 연무장5길 8）",
@@ -6123,12 +6150,12 @@
   "buyItems": ["推薦必買商品1 韓元整數參考價（例如：蛋形護手霜 32000）", "推薦必買商品2 韓元整數參考價"]
 }`;
       }
-      return `你是一位精通韓國美妝、Olive Young、Daiso、韓國藥局（약국）及首爾潮流購物嘅香港／澳門旅遊購物專家。
+      return `你是一位精通韓國美妝、Olive Young、Daiso、韓國藥局（약국）、超市（Lotte Mart／E-Mart）及首爾潮流購物嘅香港／澳門旅遊購物專家。
 請仔細辨識圖片中的韓國商品（包括包裝上的韓文、英文、容量、品牌、IG 截圖文字等），並盡量提供其在韓國當地嘅最新參考售價及產品詳細資料。
 
 請只回傳一個純 JSON 物件（不要任何 markdown 說明或額外文字），欄位如下：
 {
-  "store": "oliveyoung | daiso | pharmacy | popup | other（最常買到呢件商品嘅商店分類）",
+  "store": "oliveyoung | daiso | pharmacy | other | popup（超市零食／泡麵／手信揀 other，最常買到呢件商品嘅商店分類）",
   "tag": "自訂 | 保濕／補水 | 淡黑眼圈／眼周 | 旅行／日常 | 一般藥 | 快閃贈品 | 原本清單（揀最貼切一個）",
   "zh": "繁體中文完整商品名（含品牌及容量／入數，例如：東和藥品 CuLip 唇炎修護軟膏 8g）",
   "ko": "準確嘅韓文官方商品名稱（用於給韓國店員睇大字卡，例如：동화약품 큐립연고）",
@@ -6504,7 +6531,7 @@
 
       try {
         const { data, model, usedSearch } = await callVisionAiLookup("product", aiImg, imgUrlVal);
-        const validStores = ["oliveyoung", "daiso", "pharmacy", "popup", "other", "myeongdong", "seongsu", "hongdae"];
+        const validStores = ["oliveyoung", "daiso", "pharmacy", "popup", "other", "myeongdong", "seongsu", "hongdae", "itaewon", "otherStores"];
         if (data.store && validStores.includes(data.store)) {
           setFieldValueWithFlash("cpStore", data.store);
         }
@@ -6716,8 +6743,6 @@
         document.getElementById("csCategory").value = state.activeDistrictSub || "seongsu";
       } else if (state.activeStore === "cats") {
         document.getElementById("csCategory").value = "cats";
-      } else if (state.activeStore === "shops" && state.activeShopSub === "other") {
-        document.getElementById("csCategory").value = "otherStores";
       }
       pendingStoreImg = null;
       pendingStoreAiImg = null;
@@ -7113,12 +7138,11 @@
         } else {
           state.customProducts.unshift(itemObj);
           if (SHOP_STORE_KEYS.includes(store)) {
-            const subKey = store === "otherStores" ? "other" : store;
             if (state.activeStore !== "shops") {
               state.activeStore = "shops";
-              state.activeShopSub = subKey;
-            } else if (state.activeShopSub && state.activeShopSub !== subKey) {
-              state.activeShopSub = subKey;
+              state.activeShopSub = store;
+            } else if (state.activeShopSub && state.activeShopSub !== store) {
+              state.activeShopSub = store;
             }
           } else if (DISTRICT_KEYS.includes(store)) {
             state.activeStore = "districts";
@@ -7143,7 +7167,7 @@
         const zh = document.getElementById("csZh").value.trim();
         if (!zh) return;
         const ko = document.getElementById("csKo").value.trim();
-        const defaultAreaMap = { myeongdong: "明洞", seongsu: "聖水洞", hongdae: "弘大" };
+        const defaultAreaMap = { myeongdong: "明洞", seongsu: "聖水洞", hongdae: "弘大", itaewon: "黎泰院" };
         const area = document.getElementById("csArea").value.trim() || defaultAreaMap[category] || "首爾";
         const address = document.getElementById("csAddress").value.trim();
         const hours = document.getElementById("csHours").value.trim();
@@ -7167,6 +7191,7 @@
           type,
           isCustom: true
         };
+        storeObj.category = resolveStoreCategory(storeObj);
 
         if (editId) {
           const idx = state.customStores.findIndex(x => x.id === editId);
@@ -7181,14 +7206,11 @@
           if (buyLines.length) {
             state.storeBuyList[storeId] = buyLines;
           }
-          if (DISTRICT_KEYS.includes(category)) {
-            state.activeStore = "districts";
-            state.activeDistrictSub = category;
-          } else if (category === "cats") {
+          if (storeObj.category === "cats") {
             state.activeStore = "cats";
           } else {
-            state.activeStore = "shops";
-            state.activeShopSub = "other";
+            state.activeStore = "districts";
+            state.activeDistrictSub = DISTRICT_KEYS.includes(storeObj.category) ? storeObj.category : "otherStores";
           }
           showToast("已加入店舖「" + zh + "」");
         }
