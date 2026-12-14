@@ -2829,8 +2829,8 @@
       "gemini-2.5-flash"
     ];
     const GROQ_VISION_MODELS = [
-      "meta-llama/llama-4-scout-17b-16e-instruct",
-      "meta-llama/llama-4-maverick-17b-128e-instruct"
+      "qwen/qwen3.8-27b",
+      "meta-models/muse-spark-open"
     ];
 
     let pendingProductImg = null;
@@ -2998,8 +2998,8 @@
     }
 
     function extractJsonObject(rawText) {
-      const text = String(rawText || "").trim();
-      const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      const noThink = String(rawText || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+      const cleaned = noThink.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
       try {
         return JSON.parse(cleaned);
       } catch (e) {
@@ -3103,10 +3103,10 @@
         throw new Error("請先上傳一張圖片或貼上圖片網址");
       }
 
+      // Use ultra-low-cost vision models first so Puter free starter quota lasts much longer
       const attempts = [
-        { label: "Puter · GPT 連網搜尋", opts: { model: "openai/gpt-6-luna", tools: [{ type: "web_search" }] }, usedSearch: true },
-        { label: "Puter · Gemini Vision", opts: { model: "gemini-3.5-flash-lite" }, usedSearch: false },
-        { label: "Puter · GPT Vision", opts: { model: "gpt-4o-mini" }, usedSearch: false },
+        { label: "Puter · Gemini Flash-Lite", opts: { model: "gemini-3.5-flash-lite" }, usedSearch: false },
+        { label: "Puter · GPT-4o Mini", opts: { model: "gpt-4o-mini" }, usedSearch: false },
         { label: "Puter · 免費視覺 AI", opts: {}, usedSearch: false }
       ];
 
@@ -3119,14 +3119,19 @@
           return { data: extractJsonObject(text), model: att.label, usedSearch: att.usedSearch };
         } catch (err) {
           lastErr = err;
-          const msg = String((err && err.message) || err || "");
+          const msg = String((err && (err.message || err.code || JSON.stringify(err))) || err || "");
+          if (/balance|funding|insufficient|credit|402|upgrade|payment|usage_limited/i.test(msg)) {
+            const panel = document.getElementById("aiKeyConfigPanel");
+            if (panel) panel.classList.remove("hidden");
+            throw new Error("Puter 內置免費額度已用完（唔使畀錢升級！）。請喺上面「切換／自訂 Key」點 Groq 或 OpenRouter 拎免費 Key（完全免信用卡、每日免費幾十至幾百次）貼落去即可繼續用！");
+          }
           if (/cancel|closed|popup|blocked|abort|denied/i.test(msg)) {
-            throw new Error("登入視窗被關閉或阻擋。請允許彈出視窗完成免費登入，或按上面「切換／自訂 Key」貼上免信用卡 OpenRouter／Groq Key");
+            throw new Error("登入視窗被關閉或阻擋。請允許彈出視窗完成免費登入，或按上面「切換／自訂 Key」貼上免信用卡 Groq／OpenRouter Key");
           }
         }
       }
       const errDetail = (lastErr && (lastErr.message || (typeof lastErr === "object" ? JSON.stringify(lastErr) : String(lastErr)))) || "未知錯誤";
-      throw new Error(`內置免費 AI 暫時繁忙（${errDetail}）。建議按上面「切換／自訂 Key」拎個免信用卡 OpenRouter 或 Groq Key`);
+      throw new Error(`內置免費 AI 暫時不可用（${errDetail}）。建議按上面「切換／自訂 Key」拎個免信用卡 Groq 或 OpenRouter Key`);
     }
 
     async function getOpenRouterFreeVisionModels() {
@@ -3196,7 +3201,7 @@
             })
           });
           const json = await res.json().catch(() => ({}));
-          if (!res.ok) {
+          if (!res.ok || (json && json.error)) {
             const msg = (json && json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
             const err = new Error(msg);
             err.status = res.status;
