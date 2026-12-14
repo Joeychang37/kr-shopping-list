@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>韓國購物清單 · Seoul Shopping Edit</title>
+  <title>Koreaaaaa💕</title>
   <meta name="description" content="首爾旅遊專屬購物清單：Olive Young、Daiso、藥局、明洞、聖水洞、弘大店舖與即時 MOP/KRW 預算換算。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -149,7 +149,7 @@
       <div class="min-w-0 flex items-center gap-2.5">
         <span class="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-lime-500 text-white font-extrabold text-xs tracking-wider shrink-0 shadow-sm shadow-teal-500/25">KR</span>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-[18px] font-extrabold text-zinc-900 tracking-tight truncate leading-tight">韓國購物清單</h1>
+          <h1 class="text-base sm:text-[18px] font-extrabold text-zinc-900 tracking-tight truncate leading-tight">Koreaaaaa💕</h1>
         </div>
       </div>
 
@@ -175,12 +175,20 @@
       </div>
     </div>
 
-    <!-- Colorful Pastel Store Category Rail -->
+    <!-- Colorful Pastel Top Category Rail -->
     <div class="seoul-tab-rail">
       <div class="max-w-6xl mx-auto px-3 sm:px-5">
-        <nav id="storeTabs" class="flex items-center gap-1.5 py-2.5 overflow-x-auto no-scrollbar" aria-label="商店分類">
+        <nav id="storeTabs" class="flex items-center gap-1.5 py-2.5 overflow-x-auto no-scrollbar" aria-label="主分類">
           <!-- Rendered by JS -->
         </nav>
+      </div>
+      <!-- Secondary Sub-Tabs Rail (Shown under 店鋪 or 商圈) -->
+      <div id="subStoreRail" class="hidden border-t border-stone-200/60 bg-white/60">
+        <div class="max-w-6xl mx-auto px-3 sm:px-5">
+          <nav id="subStoreTabs" class="flex items-center gap-1.5 py-2 overflow-x-auto no-scrollbar" aria-label="子分類">
+            <!-- Rendered by JS -->
+          </nav>
+        </div>
       </div>
     </div>
   </header>
@@ -267,7 +275,7 @@
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       </div>
       <p class="text-base font-bold text-zinc-800">找不到符合條件的項目</p>
-      <p class="text-sm text-stone-500 mt-1">試試清除搜尋關鍵字或切換其他商店／狀態篩選。</p>
+      <p class="text-sm text-stone-500 mt-1">試試清除搜尋關鍵字或切換其他店舖／狀態篩選。</p>
       <button id="btnEmptyReset" type="button" class="mt-4 px-5 py-2.5 rounded-full bg-zinc-900 text-white text-sm font-bold hover:bg-zinc-800 transition shadow-sm">顯示全部項目</button>
     </div>
   </main>
@@ -554,7 +562,7 @@
                 <option value="daiso">Daiso</option>
                 <option value="pharmacy">藥局 약국</option>
                 <option value="popup">IG 快閃</option>
-                <option value="other">其他商店</option>
+                <option value="other">其他店舖</option>
                 <option value="myeongdong">明洞</option>
                 <option value="seongsu">聖水洞</option>
                 <option value="hongdae">弘大</option>
@@ -3638,26 +3646,34 @@
 ];
 
     const STORE_META = {
-      all: { label: "全部店舖", color: "bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-rose-500/20", idle: "bg-rose-50/85 text-rose-800 border-rose-200/80 hover:bg-rose-100/80" },
+      shops: { label: "店鋪", color: "bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-rose-500/20", idle: "bg-rose-50/85 text-rose-800 border-rose-200/80 hover:bg-rose-100/80" },
+      districts: { label: "商圈", color: "bg-gradient-to-r from-sky-500 to-blue-500 text-white shadow-sky-500/20", idle: "bg-sky-50/90 text-sky-800 border-sky-200/80 hover:bg-sky-100/80" },
+      popup: { label: "IG 快閃", color: "bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white shadow-fuchsia-500/20", idle: "bg-fuchsia-50/85 text-fuchsia-800 border-fuchsia-200/80 hover:bg-fuchsia-100/80" },
+      cats: { label: "首爾貓用品店", color: "bg-gradient-to-r from-amber-500 to-yellow-500 text-white shadow-amber-500/20", idle: "bg-amber-50/90 text-amber-800 border-amber-200/80 hover:bg-amber-100/80" },
+      brandCompare: { label: "📊 品牌對比", color: "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-emerald-500/20", idle: "bg-emerald-50/90 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/80" }
+    };
+    const SHOP_SUB_META = {
       oliveyoung: { label: "Olive Young", color: "bg-gradient-to-r from-lime-600 to-emerald-600 text-white shadow-lime-500/20", idle: "bg-lime-50/90 text-lime-800 border-lime-200/80 hover:bg-lime-100/80" },
       daiso: { label: "Daiso", color: "bg-gradient-to-r from-red-500 to-rose-500 text-white shadow-red-500/20", idle: "bg-red-50/85 text-red-700 border-red-200/80 hover:bg-red-100/80" },
       pharmacy: { label: "藥局 약국", color: "bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-teal-500/20", idle: "bg-teal-50/90 text-teal-800 border-teal-200/80 hover:bg-teal-100/80" },
-      popup: { label: "IG 快閃", color: "bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white shadow-fuchsia-500/20", idle: "bg-fuchsia-50/85 text-fuchsia-800 border-fuchsia-200/80 hover:bg-fuchsia-100/80" },
-      other: { label: "其他商店", color: "bg-gradient-to-r from-violet-500 to-purple-500 text-white shadow-violet-500/20", idle: "bg-violet-50/85 text-violet-800 border-violet-200/80 hover:bg-violet-100/80" },
+      other: { label: "其他店舖", color: "bg-gradient-to-r from-violet-500 to-indigo-500 text-white shadow-violet-500/20", idle: "bg-violet-50/85 text-violet-800 border-violet-200/80 hover:bg-violet-100/80" }
+    };
+    const DISTRICT_SUB_META = {
       myeongdong: { label: "明洞", color: "bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-pink-500/20", idle: "bg-pink-50/85 text-pink-800 border-pink-200/80 hover:bg-pink-100/80" },
       seongsu: { label: "聖水洞", color: "bg-gradient-to-r from-sky-500 to-blue-500 text-white shadow-sky-500/20", idle: "bg-sky-50/90 text-sky-800 border-sky-200/80 hover:bg-sky-100/80" },
-      hongdae: { label: "弘大", color: "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-orange-500/20", idle: "bg-orange-50/90 text-orange-800 border-orange-200/80 hover:bg-orange-100/80" },
-      cats: { label: "首爾貓用品店", color: "bg-gradient-to-r from-amber-500 to-yellow-500 text-white shadow-amber-500/20", idle: "bg-amber-50/90 text-amber-800 border-amber-200/80 hover:bg-amber-100/80" },
-      otherStores: { label: "其他店舖", color: "bg-gradient-to-r from-indigo-500 to-blue-500 text-white shadow-indigo-500/20", idle: "bg-indigo-50/85 text-indigo-800 border-indigo-200/80 hover:bg-indigo-100/80" },
-      brandCompare: { label: "📊 品牌對比", color: "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-emerald-500/20", idle: "bg-emerald-50/90 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/80" }
+      hongdae: { label: "弘大", color: "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-orange-500/20", idle: "bg-orange-50/90 text-orange-800 border-orange-200/80 hover:bg-orange-100/80" }
     };
+    const SHOP_STORE_KEYS = ["oliveyoung", "daiso", "pharmacy", "other", "otherStores"];
+    const DISTRICT_KEYS = ["myeongdong", "seongsu", "hongdae"];
     const STORE_TAB_KEYS = ["myeongdong", "seongsu", "hongdae", "cats", "otherStores"];
 
     const SUBTAGS = ["全部", "自訂", "原本清單", "保濕／補水", "淡黑眼圈／眼周", "旅行／日常", "一般藥", "快閃贈品"];
 
     // App State
     let state = {
-      activeStore: "all",
+      activeStore: "shops",
+      activeShopSub: null,
+      activeDistrictSub: null,
       activeTag: "全部",
       statusFilter: "all",
       sortBy: "default",
@@ -3693,16 +3709,20 @@
     }
 
     function getAllStores() {
-      return [...state.customStores, ...SEONGSU_STORES, ...CAT_STORES];
+      return [
+        ...state.customStores,
+        ...SEONGSU_STORES.map(s => ({ ...s, category: "seongsu" })),
+        ...CAT_STORES.map(s => ({ ...s, category: "cats" }))
+      ];
     }
 
     function getStoresByTab(tabKey) {
       const custom = state.customStores.filter(s => s.category === tabKey && !state.deletedStores[s.id]);
       if (tabKey === "seongsu") {
-        return [...custom, ...SEONGSU_STORES.filter(s => !state.deletedStores[s.id])];
+        return [...custom, ...SEONGSU_STORES.filter(s => !state.deletedStores[s.id]).map(s => ({ ...s, category: "seongsu" }))];
       }
       if (tabKey === "cats") {
-        return [...custom, ...CAT_STORES.filter(s => !state.deletedStores[s.id])];
+        return [...custom, ...CAT_STORES.filter(s => !state.deletedStores[s.id]).map(s => ({ ...s, category: "cats" }))];
       }
       return custom;
     }
@@ -4346,8 +4366,8 @@
       if (store === "popup") {
         return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-fuchsia-100/90 text-fuchsia-800">IG 快閃</span>';
       }
-      if (store === "other") {
-        return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-100/90 text-violet-800">其他商店</span>';
+      if (store === "other" || store === "otherStores") {
+        return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-100/90 text-violet-800">其他店舖</span>';
       }
       if (store === "myeongdong") {
         return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100/90 text-rose-800">明洞</span>';
@@ -4361,15 +4381,33 @@
       return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100/90 text-teal-900">藥局 약국</span>';
     }
 
+    function getShopSubCount(subKey) {
+      const activeList = getActiveProducts();
+      if (subKey === "other") {
+        return activeList.filter(p => p.store === "other" || p.store === "otherStores").length + getStoresByTab("otherStores").length;
+      }
+      return activeList.filter(p => p.store === subKey).length;
+    }
+
+    function getDistrictSubCount(subKey) {
+      const activeList = getActiveProducts();
+      return getStoresByTab(subKey).length + activeList.filter(p => p.store === subKey).length;
+    }
+
     function getStoreCount(key) {
       if (key === "brandCompare") {
         return BRAND_GUIDES.reduce((sum, b) => sum + b.items.length, 0);
       }
-      const activeList = getActiveProducts();
-      if (STORE_TAB_KEYS.includes(key)) {
-        return getStoresByTab(key).length + activeList.filter(p => p.store === key).length;
+      if (key === "shops") {
+        return Object.keys(SHOP_SUB_META).reduce((sum, subKey) => sum + getShopSubCount(subKey), 0);
       }
-      if (key === "all") return activeList.length;
+      if (key === "districts") {
+        return DISTRICT_KEYS.reduce((sum, subKey) => sum + getDistrictSubCount(subKey), 0);
+      }
+      const activeList = getActiveProducts();
+      if (key === "cats") {
+        return getStoresByTab("cats").length + activeList.filter(p => p.store === "cats").length;
+      }
       return activeList.filter(p => p.store === key).length;
     }
 
@@ -4388,6 +4426,56 @@
           </button>
         `;
       }).join("");
+      renderSubStoreTabs();
+    }
+
+    function renderSubStoreTabs() {
+      const rail = document.getElementById("subStoreRail");
+      const nav = document.getElementById("subStoreTabs");
+      if (!rail || !nav) return;
+
+      if (state.activeStore === "shops") {
+        rail.classList.remove("hidden");
+        const pills = Object.entries(SHOP_SUB_META).map(([subKey, info]) => {
+          const active = state.activeShopSub === subKey;
+          const count = getShopSubCount(subKey);
+          const cls = active
+            ? `${info.color} shadow-sm font-bold border border-transparent`
+            : `${info.idle} border font-semibold`;
+          return `
+            <button type="button" data-shop-sub="${subKey}" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition ${cls}">
+              <span>${info.label}</span>
+              <span class="text-[11px] px-1.5 rounded-full tnum ${active ? "bg-white/25 text-white" : "bg-white/80 text-current opacity-80"}">${count}</span>
+            </button>
+          `;
+        }).join("");
+        const clearBtn = state.activeShopSub
+          ? `<button type="button" data-shop-sub-clear="1" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-stone-100 hover:bg-stone-200 text-stone-600 transition">✕ 顯示全部店鋪</button>`
+          : "";
+        nav.innerHTML = pills + clearBtn;
+      } else if (state.activeStore === "districts") {
+        rail.classList.remove("hidden");
+        const pills = Object.entries(DISTRICT_SUB_META).map(([subKey, info]) => {
+          const active = state.activeDistrictSub === subKey;
+          const count = getDistrictSubCount(subKey);
+          const cls = active
+            ? `${info.color} shadow-sm font-bold border border-transparent`
+            : `${info.idle} border font-semibold`;
+          return `
+            <button type="button" data-district-sub="${subKey}" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition ${cls}">
+              <span>${info.label}</span>
+              <span class="text-[11px] px-1.5 rounded-full tnum ${active ? "bg-white/25 text-white" : "bg-white/80 text-current opacity-80"}">${count}</span>
+            </button>
+          `;
+        }).join("");
+        const clearBtn = state.activeDistrictSub
+          ? `<button type="button" data-district-sub-clear="1" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-stone-100 hover:bg-stone-200 text-stone-600 transition">✕ 顯示全部商圈</button>`
+          : "";
+        nav.innerHTML = pills + clearBtn;
+      } else {
+        rail.classList.add("hidden");
+        nav.innerHTML = "";
+      }
     }
 
     function renderTagFilters() {
@@ -4406,7 +4494,7 @@
 
     function renderContextCallout() {
       const box = document.getElementById("contextCallout");
-      if (state.activeStore === "pharmacy") {
+      if (state.activeStore === "shops" && state.activeShopSub === "pharmacy") {
         box.classList.remove("hidden");
         box.innerHTML = `
           <div class="rounded-2xl bg-teal-50 border border-teal-200 p-4 text-xs sm:text-sm text-teal-950 space-y-2">
@@ -4419,7 +4507,33 @@
             </div>
           </div>
         `;
-      } else if (state.activeStore === "myeongdong") {
+      } else if (state.activeStore === "shops" && state.activeShopSub === "other") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div class="rounded-2xl bg-violet-50 border border-violet-200 p-4 text-xs sm:text-sm text-violet-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <strong>其他店舖</strong>：整合其他商店必買商品及自訂店舖（江南、漢南洞、汝矣島、益善洞等），可以加商品亦可以加店舖清單！
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-quick-add="product" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition">+ 新增商品</button>
+              <button type="button" data-quick-add="store" class="px-3 py-1.5 rounded-xl bg-white hover:bg-violet-100 text-violet-800 border border-violet-200 text-xs font-bold transition">+ 新增店舖</button>
+            </div>
+          </div>
+        `;
+      } else if (state.activeStore === "districts" && !state.activeDistrictSub) {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div class="rounded-2xl bg-gradient-to-r from-rose-50/90 via-sky-50/90 to-orange-50/90 border border-sky-200/80 p-4 text-xs sm:text-sm text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <strong>熱門商圈（明洞 · 聖水洞 · 弘大）</strong>：一齊顯示三個商圈嘅所有店舖同必買清單，亦可點上方「明洞／聖水洞／弘大」收窄查看單一區域。
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-quick-add="store" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">+ 新增店舖</button>
+              <button type="button" data-quick-add="product" class="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-sky-800 border border-sky-200 text-xs font-bold transition">+ 新增商品</button>
+            </div>
+          </div>
+        `;
+      } else if (state.activeStore === "districts" && state.activeDistrictSub === "myeongdong") {
         box.classList.remove("hidden");
         box.innerHTML = `
           <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -4432,7 +4546,7 @@
             </div>
           </div>
         `;
-      } else if (state.activeStore === "seongsu") {
+      } else if (state.activeStore === "districts" && state.activeDistrictSub === "seongsu") {
         box.classList.remove("hidden");
         box.innerHTML = `
           <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 text-xs sm:text-sm text-sky-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -4445,7 +4559,7 @@
             </div>
           </div>
         `;
-      } else if (state.activeStore === "hongdae") {
+      } else if (state.activeStore === "districts" && state.activeDistrictSub === "hongdae") {
         box.classList.remove("hidden");
         box.innerHTML = `
           <div class="rounded-2xl bg-orange-50 border border-orange-200 p-4 text-xs sm:text-sm text-orange-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -4467,16 +4581,6 @@
             </div>
           </div>
         `;
-      } else if (state.activeStore === "otherStores") {
-        box.classList.remove("hidden");
-        box.innerHTML = `
-          <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-4 text-xs sm:text-sm text-indigo-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <strong>其他自訂店舖</strong>：可以加江南、漢南洞、汝矣島、益善洞等任何想行嘅店舖，並為每間店記低「買咩清單」同地址。
-            </div>
-            <button type="button" data-quick-add="store" class="shrink-0 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">+ 新增店舖</button>
-          </div>
-        `;
       } else if (state.activeStore === "popup") {
         box.classList.remove("hidden");
         box.innerHTML = `
@@ -4493,7 +4597,17 @@
     function getFilteredProducts() {
       const q = state.searchQuery.trim().toLowerCase();
       let list = getActiveProducts().filter(p => {
-        if (state.activeStore !== "all" && p.store !== state.activeStore) return false;
+        if (state.activeStore === "shops") {
+          if (!state.activeShopSub) {
+            if (!SHOP_STORE_KEYS.includes(p.store)) return false;
+          } else if (state.activeShopSub === "other") {
+            if (p.store !== "other" && p.store !== "otherStores") return false;
+          } else if (p.store !== state.activeShopSub) {
+            return false;
+          }
+        } else if (p.store !== state.activeStore) {
+          return false;
+        }
         if (state.activeTag !== "全部" && p.tag !== state.activeTag) return false;
         const isBought = !!state.bought[p.id];
         const isStarred = !!state.starred[p.id];
@@ -5048,6 +5162,110 @@
       `;
     }
 
+    const STORE_CARD_THEMES = {
+      myeongdong: { label: "明洞", chip: "bg-rose-100 text-rose-800 border-rose-200", goBtn: "bg-rose-600 hover:bg-rose-700" },
+      seongsu: { label: "聖水洞", chip: "bg-sky-100 text-sky-800 border-sky-200", goBtn: "bg-sky-600 hover:bg-sky-700" },
+      hongdae: { label: "弘大", chip: "bg-orange-100 text-orange-800 border-orange-200", goBtn: "bg-orange-600 hover:bg-orange-700" },
+      cats: { label: "首爾貓用品店", chip: "bg-amber-100 text-amber-800 border-amber-200", goBtn: "bg-amber-500 hover:bg-amber-600" },
+      otherStores: { label: "其他店舖", chip: "bg-violet-100 text-violet-800 border-violet-200", goBtn: "bg-violet-600 hover:bg-violet-700" }
+    };
+
+    function renderStoreCardHtml(c) {
+      const catKey = c.category || "otherStores";
+      const theme = STORE_CARD_THEMES[catKey] || STORE_CARD_THEMES.otherStores;
+      const chip = theme.chip;
+      const goBtn = theme.goBtn;
+      const visited = !!state.visitedCats[c.id];
+      const mapsQuery = [c.ko || c.zh, c.address].filter(Boolean).join(" ");
+      const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapsQuery);
+      const phoneLine = c.phone
+        ? `<div><span class="text-slate-400 font-medium">電話：</span><a href="tel:${escapeHtml(c.phone)}" class="text-blue-700 hover:underline font-mono">${escapeHtml(c.phone)}</a></div>`
+        : `<div><span class="text-slate-400 font-medium">電話：</span>未提供</div>`;
+      const buyItems = getStoreBuyItems(c.id);
+      const boughtCnt = buyItems.filter(it => it.bought).length;
+      const buyListHtml = buyItems.length
+        ? `<ul class="space-y-1.5 mt-2">
+            ${buyItems.map(it => `
+              <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-xs ${it.bought ? "bg-lime-50/80 border-lime-200 text-slate-500" : "bg-white border-slate-200 text-slate-800"}">
+                <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer select-none">
+                  <input type="checkbox" data-store-buy-toggle="${c.id}" data-buy-item-id="${it.id}" ${it.bought ? "checked" : ""} class="rounded text-lime-600 focus:ring-lime-500 shrink-0" />
+                  <span class="truncate ${it.bought ? "line-through text-slate-400" : "font-medium"}">${escapeHtml(it.text)}</span>
+                </label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${it.priceKrw > 0 ? `<span class="text-[11px] font-mono ${it.bought ? "text-lime-700" : "text-slate-500"}">${formatKrw(it.priceKrw)} <span class="text-lime-700">(${formatMop(it.priceKrw)})</span></span>` : ""}
+                  <button type="button" data-store-buy-del="${c.id}" data-buy-item-id="${it.id}" title="移除項目" class="text-slate-300 hover:text-rose-500 p-0.5 transition" aria-label="移除">✕</button>
+                </div>
+              </li>
+            `).join("")}
+          </ul>`
+        : `<p class="text-[11px] text-slate-400 mt-1.5">未記低要買咩，下面可以即刻加 👇</p>`;
+
+      return `
+        <article class="card-hover group rounded-[24px] overflow-hidden ${visited ? "bought-card border" : "seoul-card"} flex flex-col justify-between">
+          <div class="h-1.5 w-full bg-gradient-to-r ${visited ? "from-stone-300 to-stone-300" : storeTopBarClass(catKey)}"></div>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${chip}">${escapeHtml(c.area || theme.label)}</span>
+                  ${c.isCustom ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-600">自訂</span>` : ""}
+                </div>
+                <h3 class="text-[16px] font-extrabold text-zinc-900 mt-2 leading-snug tracking-tight">${escapeHtml(c.zh)}</h3>
+                ${c.ko ? `<p class="text-xs font-medium text-stone-400 mt-0.5">${escapeHtml(c.ko)}</p>` : ""}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${c.isCustom ? `
+                  <button type="button" data-edit-store="${c.id}" title="編輯店舖" class="p-1.5 rounded-full text-stone-400 hover:text-sky-600 hover:bg-sky-50 transition" aria-label="編輯店舖">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  </button>
+                  <button type="button" data-delete-store="${c.id}" title="刪除店舖" class="p-1.5 rounded-full text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition" aria-label="刪除店舖">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                ` : ""}
+                <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer shrink-0 px-3 py-1.5 rounded-full border transition ${visited ? "bg-lime-700 text-white border-lime-700" : "bg-[#F6F4EF] text-stone-600 border-stone-200/80 hover:border-stone-400"}">
+                  <input type="checkbox" data-cat-visit="${c.id}" ${visited ? "checked" : ""} class="sr-only" />
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>已去</span>
+                </label>
+              </div>
+            </div>
+
+            ${c.img ? `<div class="overflow-hidden rounded-2xl border border-stone-200/70 bg-[#FAF9F6]"><img src="${c.img}" alt="${escapeHtml(c.zh)}" class="img-zoom w-full h-40 object-cover" /></div>` : ""}
+
+            <div class="pt-2 border-t border-stone-100 space-y-1.5 text-xs text-stone-600">
+              <div class="leading-relaxed"><span class="text-stone-400 font-semibold">地址：</span><span class="font-medium text-zinc-800">${escapeHtml(c.address || "到埗搜店名")}</span></div>
+              ${phoneLine}
+              <div><span class="text-stone-400 font-semibold">時間：</span>${escapeHtml(c.hours || "出發前確認")}</div>
+              ${c.rating ? `<div><span class="text-stone-400 font-semibold">評分：</span><span class="font-bold text-amber-600">★ ${escapeHtml(c.rating)}</span></div>` : ""}
+              ${c.type ? `<div class="leading-relaxed"><span class="text-stone-400 font-semibold">簡介：</span>${escapeHtml(c.type)}</div>` : ""}
+            </div>
+
+            <!-- Interactive Store Buy-List ("店鋪買咩") -->
+            <div class="rounded-2xl bg-[#FAF7F0] border border-amber-200/70 p-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-zinc-800">🛍️ 呢間店買咩</span>
+                ${buyItems.length ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full tnum ${boughtCnt === buyItems.length ? "bg-lime-700 text-white" : "bg-amber-200/80 text-amber-950"}">已買 ${boughtCnt}/${buyItems.length}</span>` : ""}
+              </div>
+              ${buyListHtml}
+              <form data-store-buy-form="${c.id}" class="mt-2.5 flex items-center gap-1.5">
+                <input name="itemText" type="text" placeholder="加想買咩（例：吊飾）" class="min-w-0 flex-1 px-3 py-1.5 rounded-full border border-stone-200/90 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-400/40" />
+                <input name="itemPrice" type="number" inputmode="numeric" min="0" step="1" placeholder="원" class="w-16 sm:w-20 px-2.5 py-1.5 rounded-full border border-stone-200/90 bg-white text-xs font-mono tnum focus:outline-none focus:ring-2 focus:ring-amber-400/40" />
+                <button type="submit" class="shrink-0 px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold transition">+ 加</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-stone-100">
+            <button type="button" data-copy-text="${escapeHtml(c.address || c.ko || c.zh)}" data-copy-label="地址" class="px-2 py-2 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold transition">複製地址</button>
+            <button type="button" data-show-cat="${c.id}" class="px-2 py-2 rounded-full ${goBtn} text-white text-xs font-bold transition shadow-2xs">給司機睇</button>
+            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-2 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold text-center transition shadow-2xs">地圖 ↗</a>
+          </div>
+          </div>
+        </article>
+      `;
+    }
+
     function renderItems() {
       const grid = document.getElementById("itemsGrid");
       const filterSection = document.getElementById("filterSection");
@@ -5063,18 +5281,15 @@
         return;
       }
 
-      if (STORE_TAB_KEYS.includes(state.activeStore)) {
-        const spots = getStoresByTab(state.activeStore);
-        const districtProducts = getActiveProducts().filter(p => p.store === state.activeStore);
-        const tabTheme = {
-          myeongdong: { label: "明洞", chip: "bg-rose-100 text-rose-800 border-rose-200", goBtn: "bg-rose-600 hover:bg-rose-700" },
-          seongsu: { label: "聖水洞", chip: "bg-sky-100 text-sky-800 border-sky-200", goBtn: "bg-sky-600 hover:bg-sky-700" },
-          hongdae: { label: "弘大", chip: "bg-orange-100 text-orange-800 border-orange-200", goBtn: "bg-orange-600 hover:bg-orange-700" },
-          cats: { label: "首爾貓用品店", chip: "bg-amber-100 text-amber-800 border-amber-200", goBtn: "bg-amber-500 hover:bg-amber-600" },
-          otherStores: { label: "其他店舖", chip: "bg-indigo-100 text-indigo-800 border-indigo-200", goBtn: "bg-indigo-600 hover:bg-indigo-700" }
-        }[state.activeStore] || { label: "店舖", chip: "bg-indigo-100 text-indigo-800 border-indigo-200", goBtn: "bg-indigo-600 hover:bg-indigo-700" };
-        const spotLabel = tabTheme.label;
-        const chip = tabTheme.chip;
+      if (state.activeStore === "districts" || state.activeStore === "cats") {
+        const targetKeys = state.activeStore === "cats"
+          ? ["cats"]
+          : (state.activeDistrictSub ? [state.activeDistrictSub] : DISTRICT_KEYS);
+        const spots = targetKeys.flatMap(k => getStoresByTab(k));
+        const districtProducts = getActiveProducts().filter(p => targetKeys.includes(p.store));
+        const themeKey = state.activeStore === "cats" ? "cats" : (state.activeDistrictSub || "seongsu");
+        const tabTheme = STORE_CARD_THEMES[themeKey] || STORE_CARD_THEMES.seongsu;
+        const spotLabel = state.activeStore === "districts" && !state.activeDistrictSub ? "商圈（明洞·聖水洞·弘大）" : tabTheme.label;
         const goBtn = tabTheme.goBtn;
         filterSection.classList.add("hidden");
         emptyState.classList.add("hidden");
@@ -5082,7 +5297,7 @@
         btnRestoreDeleted.classList.add("hidden");
         const countSummary = districtProducts.length > 0
           ? `${spots.length} 間店舖 · ${districtProducts.length} 件商品`
-          : `${spots.length} 間${spotLabel}`;
+          : `${spots.length} 間${spotLabel}店舖`;
         resultsMeta.innerHTML = `顯示 ${countSummary} <button type="button" data-quick-add="store" class="ml-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white text-xs font-bold transition shadow-2xs">+ 新增店舖</button><button type="button" data-quick-add="product" class="ml-1.5 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white hover:bg-stone-100 text-zinc-800 border border-stone-200 text-xs font-bold transition">+ 新增商品</button>`;
 
         if (spots.length === 0 && districtProducts.length === 0) {
@@ -5099,97 +5314,7 @@
           return;
         }
 
-        const storesHtml = spots.map(c => {
-          const visited = !!state.visitedCats[c.id];
-          const mapsQuery = [c.ko || c.zh, c.address].filter(Boolean).join(" ");
-          const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapsQuery);
-          const phoneLine = c.phone
-            ? `<div><span class="text-slate-400 font-medium">電話：</span><a href="tel:${escapeHtml(c.phone)}" class="text-blue-700 hover:underline font-mono">${escapeHtml(c.phone)}</a></div>`
-            : `<div><span class="text-slate-400 font-medium">電話：</span>未提供</div>`;
-          const buyItems = getStoreBuyItems(c.id);
-          const boughtCnt = buyItems.filter(it => it.bought).length;
-          const buyListHtml = buyItems.length
-            ? `<ul class="space-y-1.5 mt-2">
-                ${buyItems.map(it => `
-                  <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-xs ${it.bought ? "bg-lime-50/80 border-lime-200 text-slate-500" : "bg-white border-slate-200 text-slate-800"}">
-                    <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer select-none">
-                      <input type="checkbox" data-store-buy-toggle="${c.id}" data-buy-item-id="${it.id}" ${it.bought ? "checked" : ""} class="rounded text-lime-600 focus:ring-lime-500 shrink-0" />
-                      <span class="truncate ${it.bought ? "line-through text-slate-400" : "font-medium"}">${escapeHtml(it.text)}</span>
-                    </label>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      ${it.priceKrw > 0 ? `<span class="text-[11px] font-mono ${it.bought ? "text-lime-700" : "text-slate-500"}">${formatKrw(it.priceKrw)} <span class="text-lime-700">(${formatMop(it.priceKrw)})</span></span>` : ""}
-                      <button type="button" data-store-buy-del="${c.id}" data-buy-item-id="${it.id}" title="移除項目" class="text-slate-300 hover:text-rose-500 p-0.5 transition" aria-label="移除">✕</button>
-                    </div>
-                  </li>
-                `).join("")}
-              </ul>`
-            : `<p class="text-[11px] text-slate-400 mt-1.5">未記低要買咩，下面可以即刻加 👇</p>`;
-
-          return `
-            <article class="card-hover group rounded-[24px] overflow-hidden ${visited ? "bought-card border" : "seoul-card"} flex flex-col justify-between">
-              <div class="h-1.5 w-full bg-gradient-to-r ${visited ? "from-stone-300 to-stone-300" : storeTopBarClass(state.activeStore)}"></div>
-              <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
-              <div class="space-y-3">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${chip}">${escapeHtml(c.area || "自訂地區")}</span>
-                      ${c.isCustom ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-600">自訂</span>` : ""}
-                    </div>
-                    <h3 class="text-[16px] font-extrabold text-zinc-900 mt-2 leading-snug tracking-tight">${escapeHtml(c.zh)}</h3>
-                    ${c.ko ? `<p class="text-xs font-medium text-stone-400 mt-0.5">${escapeHtml(c.ko)}</p>` : ""}
-                  </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    ${c.isCustom ? `
-                      <button type="button" data-edit-store="${c.id}" title="編輯店舖" class="p-1.5 rounded-full text-stone-400 hover:text-sky-600 hover:bg-sky-50 transition" aria-label="編輯店舖">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                      </button>
-                      <button type="button" data-delete-store="${c.id}" title="刪除店舖" class="p-1.5 rounded-full text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition" aria-label="刪除店舖">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                      </button>
-                    ` : ""}
-                    <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer shrink-0 px-3 py-1.5 rounded-full border transition ${visited ? "bg-lime-700 text-white border-lime-700" : "bg-[#F6F4EF] text-stone-600 border-stone-200/80 hover:border-stone-400"}">
-                      <input type="checkbox" data-cat-visit="${c.id}" ${visited ? "checked" : ""} class="sr-only" />
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                      <span>已去</span>
-                    </label>
-                  </div>
-                </div>
-
-                ${c.img ? `<div class="overflow-hidden rounded-2xl border border-stone-200/70 bg-[#FAF9F6]"><img src="${c.img}" alt="${escapeHtml(c.zh)}" class="img-zoom w-full h-40 object-cover" /></div>` : ""}
-
-                <div class="pt-2 border-t border-stone-100 space-y-1.5 text-xs text-stone-600">
-                  <div class="leading-relaxed"><span class="text-stone-400 font-semibold">地址：</span><span class="font-medium text-zinc-800">${escapeHtml(c.address || "到埗搜店名")}</span></div>
-                  ${phoneLine}
-                  <div><span class="text-stone-400 font-semibold">時間：</span>${escapeHtml(c.hours || "出發前確認")}</div>
-                  ${c.rating ? `<div><span class="text-stone-400 font-semibold">評分：</span><span class="font-bold text-amber-600">★ ${escapeHtml(c.rating)}</span></div>` : ""}
-                  ${c.type ? `<div class="leading-relaxed"><span class="text-stone-400 font-semibold">簡介：</span>${escapeHtml(c.type)}</div>` : ""}
-                </div>
-
-                <!-- Interactive Store Buy-List ("店鋪買咩") -->
-                <div class="rounded-2xl bg-[#FAF7F0] border border-amber-200/70 p-3">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-extrabold text-zinc-800">🛍️ 呢間店買咩</span>
-                    ${buyItems.length ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full tnum ${boughtCnt === buyItems.length ? "bg-lime-700 text-white" : "bg-amber-200/80 text-amber-950"}">已買 ${boughtCnt}/${buyItems.length}</span>` : ""}
-                  </div>
-                  ${buyListHtml}
-                  <form data-store-buy-form="${c.id}" class="mt-2.5 flex items-center gap-1.5">
-                    <input name="itemText" type="text" placeholder="加想買咩（例：吊飾）" class="min-w-0 flex-1 px-3 py-1.5 rounded-full border border-stone-200/90 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-400/40" />
-                    <input name="itemPrice" type="number" inputmode="numeric" min="0" step="1" placeholder="원" class="w-16 sm:w-20 px-2.5 py-1.5 rounded-full border border-stone-200/90 bg-white text-xs font-mono tnum focus:outline-none focus:ring-2 focus:ring-amber-400/40" />
-                    <button type="submit" class="shrink-0 px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold transition">+ 加</button>
-                  </form>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-stone-100">
-                <button type="button" data-copy-text="${escapeHtml(c.address || c.ko || c.zh)}" data-copy-label="地址" class="px-2 py-2 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold transition">複製地址</button>
-                <button type="button" data-show-cat="${c.id}" class="px-2 py-2 rounded-full ${goBtn} text-white text-xs font-bold transition shadow-2xs">給司機睇</button>
-                <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-2 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold text-center transition shadow-2xs">地圖 ↗</a>
-              </div>
-              </div>
-            </article>
-          `;
-        }).join("");
+        const storesHtml = spots.map(renderStoreCardHtml).join("");
         const productsHtml = districtProducts.map(renderProductCardHtml).join("");
         grid.innerHTML = storesHtml + productsHtml;
         return;
@@ -5197,6 +5322,20 @@
 
       filterSection.classList.remove("hidden");
       const filtered = getFilteredProducts();
+      const q = state.searchQuery.trim().toLowerCase();
+      const includeOtherStores = state.activeStore === "shops" && (!state.activeShopSub || state.activeShopSub === "other");
+      const otherStoresList = includeOtherStores
+        ? getStoresByTab("otherStores").filter(s => {
+            if (state.activeTag !== "全部" || state.statusFilter !== "all") return false;
+            if (!q) return true;
+            const hay = [s.zh, s.ko, s.area, s.address, s.type].join(" ").toLowerCase();
+            return hay.includes(q);
+          })
+        : [];
+      const totalForView = state.activeStore === "shops"
+        ? (state.activeShopSub ? getShopSubCount(state.activeShopSub) : getStoreCount("shops"))
+        : getStoreCount(state.activeStore);
+
       const deletedCount = getDeletedProducts().length;
       const hasActiveFilter = state.activeTag !== "全部" || state.statusFilter !== "all" || state.searchQuery.trim() !== "" || state.sortBy !== "default";
       btnResetFilters.classList.toggle("hidden", !hasActiveFilter);
@@ -5204,16 +5343,25 @@
       if (deletedCount > 0) {
         btnRestoreDeleted.textContent = `已刪除 ${deletedCount} 件（點此還原）`;
       }
-      resultsMeta.innerHTML = `顯示 ${filtered.length} / ${getStoreCount(state.activeStore)} 件商品 <button type="button" data-quick-add="product" class="ml-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs font-bold transition shadow-2xs">+ 新增商品</button>`;
+      const shownTotal = filtered.length + otherStoresList.length;
+      const extraStoreBtn = (state.activeStore === "shops" && state.activeShopSub === "other")
+        ? `<button type="button" data-quick-add="store" class="ml-1.5 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white hover:bg-violet-50 text-violet-800 border border-violet-200 text-xs font-bold transition">+ 新增店舖</button>`
+        : "";
+      const countText = otherStoresList.length > 0
+        ? `顯示 ${filtered.length} 件商品 · ${otherStoresList.length} 間其他店舖`
+        : `顯示 ${shownTotal} / ${totalForView} 件商品`;
+      resultsMeta.innerHTML = `${countText} <button type="button" data-quick-add="product" class="ml-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs font-bold transition shadow-2xs">+ 新增商品</button>${extraStoreBtn}`;
 
-      if (filtered.length === 0) {
+      if (shownTotal === 0) {
         grid.innerHTML = "";
         emptyState.classList.remove("hidden");
         return;
       }
       emptyState.classList.add("hidden");
 
-      grid.innerHTML = filtered.map(renderProductCardHtml).join("");
+      const storesHtml = otherStoresList.map(renderStoreCardHtml).join("");
+      const productsHtml = filtered.map(renderProductCardHtml).join("");
+      grid.innerHTML = productsHtml + storesHtml;
     }
 
     function storeTopBarClass(store) {
@@ -5515,7 +5663,7 @@
         { key: "daiso", name: "Daiso", badge: "bg-red-100 text-red-700" },
         { key: "pharmacy", name: "藥局 약국", badge: "bg-teal-100 text-teal-800" },
         { key: "popup", name: "IG 快閃", badge: "bg-fuchsia-100 text-fuchsia-800" },
-        { key: "other", name: "其他商店", badge: "bg-violet-100 text-violet-800" },
+        { key: "other", name: "其他店舖", badge: "bg-violet-100 text-violet-800" },
         { key: "myeongdong", name: "明洞", badge: "bg-rose-100 text-rose-800" },
         { key: "seongsu", name: "聖水洞", badge: "bg-sky-100 text-sky-800" },
         { key: "hongdae", name: "弘大", badge: "bg-orange-100 text-orange-800" }
@@ -6537,7 +6685,7 @@
     }
 
     function openAddModal(forcedMode) {
-      const isCurrentlyStoreTab = STORE_TAB_KEYS.includes(state.activeStore);
+      const isCurrentlyStoreTab = state.activeStore === "districts" || state.activeStore === "cats";
       const mode = forcedMode || (isCurrentlyStoreTab ? "store" : "product");
       document.getElementById("addModalTitle").textContent = "自行新增商品／店舖";
       document.getElementById("addModeSwitchWrap").classList.remove("hidden");
@@ -6547,8 +6695,12 @@
       document.getElementById("customProductForm").reset();
       document.getElementById("cpEditId").value = "";
       document.getElementById("cpSubmitBtn").textContent = "加入購物清單";
-      if (["oliveyoung", "daiso", "pharmacy", "popup", "other", "myeongdong", "seongsu", "hongdae"].includes(state.activeStore)) {
-        document.getElementById("cpStore").value = state.activeStore;
+      if (state.activeStore === "shops" && state.activeShopSub) {
+        document.getElementById("cpStore").value = state.activeShopSub;
+      } else if (state.activeStore === "districts" && state.activeDistrictSub) {
+        document.getElementById("cpStore").value = state.activeDistrictSub;
+      } else if (state.activeStore === "popup") {
+        document.getElementById("cpStore").value = "popup";
       }
       pendingProductImg = null;
       pendingProductAiImg = null;
@@ -6560,8 +6712,12 @@
       document.getElementById("customStoreForm").reset();
       document.getElementById("csEditId").value = "";
       document.getElementById("csSubmitBtn").textContent = "加入店舖清單";
-      if (isCurrentlyStoreTab) {
-        document.getElementById("csCategory").value = state.activeStore;
+      if (state.activeStore === "districts") {
+        document.getElementById("csCategory").value = state.activeDistrictSub || "seongsu";
+      } else if (state.activeStore === "cats") {
+        document.getElementById("csCategory").value = "cats";
+      } else if (state.activeStore === "shops" && state.activeShopSub === "other") {
+        document.getElementById("csCategory").value = "otherStores";
       }
       pendingStoreImg = null;
       pendingStoreAiImg = null;
@@ -6682,9 +6838,47 @@
       document.getElementById("storeTabs").addEventListener("click", (e) => {
         const btn = e.target.closest("[data-store-tab]");
         if (!btn) return;
-        state.activeStore = btn.getAttribute("data-store-tab");
-        if (state.activeStore === "pharmacy") state.activeTag = "全部";
+        const tab = btn.getAttribute("data-store-tab");
+        state.activeStore = tab;
+        if (tab === "shops") {
+          state.activeShopSub = null;
+        } else if (tab === "districts") {
+          state.activeDistrictSub = null;
+        }
         renderAll();
+      });
+
+      // Secondary sub-tabs delegation (under 店鋪 & 商圈)
+      document.getElementById("subStoreTabs").addEventListener("click", (e) => {
+        const shopBtn = e.target.closest("[data-shop-sub]");
+        if (shopBtn) {
+          const sub = shopBtn.getAttribute("data-shop-sub");
+          state.activeStore = "shops";
+          state.activeShopSub = (state.activeShopSub === sub) ? null : sub;
+          if (state.activeShopSub === "pharmacy") state.activeTag = "全部";
+          renderAll();
+          return;
+        }
+        if (e.target.closest("[data-shop-sub-clear]")) {
+          state.activeStore = "shops";
+          state.activeShopSub = null;
+          renderAll();
+          return;
+        }
+        const distBtn = e.target.closest("[data-district-sub]");
+        if (distBtn) {
+          const sub = distBtn.getAttribute("data-district-sub");
+          state.activeStore = "districts";
+          state.activeDistrictSub = (state.activeDistrictSub === sub) ? null : sub;
+          renderAll();
+          return;
+        }
+        if (e.target.closest("[data-district-sub-clear]")) {
+          state.activeStore = "districts";
+          state.activeDistrictSub = null;
+          renderAll();
+          return;
+        }
       });
 
       // Tag pills delegation
@@ -6918,8 +7112,21 @@
           showToast("已更新「" + zh + "」");
         } else {
           state.customProducts.unshift(itemObj);
-          if (STORE_TAB_KEYS.includes(state.activeStore) && state.activeStore !== store) {
-            state.activeStore = store;
+          if (SHOP_STORE_KEYS.includes(store)) {
+            const subKey = store === "otherStores" ? "other" : store;
+            if (state.activeStore !== "shops") {
+              state.activeStore = "shops";
+              state.activeShopSub = subKey;
+            } else if (state.activeShopSub && state.activeShopSub !== subKey) {
+              state.activeShopSub = subKey;
+            }
+          } else if (DISTRICT_KEYS.includes(store)) {
+            state.activeStore = "districts";
+            if (state.activeDistrictSub && state.activeDistrictSub !== store) {
+              state.activeDistrictSub = store;
+            }
+          } else if (store === "popup") {
+            state.activeStore = "popup";
           }
           showToast("已加入商品「" + zh + "」");
         }
@@ -6974,7 +7181,15 @@
           if (buyLines.length) {
             state.storeBuyList[storeId] = buyLines;
           }
-          state.activeStore = category;
+          if (DISTRICT_KEYS.includes(category)) {
+            state.activeStore = "districts";
+            state.activeDistrictSub = category;
+          } else if (category === "cats") {
+            state.activeStore = "cats";
+          } else {
+            state.activeStore = "shops";
+            state.activeShopSub = "other";
+          }
           showToast("已加入店舖「" + zh + "」");
         }
         saveState();
