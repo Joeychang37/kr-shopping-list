@@ -91,10 +91,10 @@
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
           <span>新增</span>
         </button>
-        <button id="btnOpenConverter" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-100 transition">
-          <svg class="w-4 h-4 text-lime-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <button id="btnOpenConverter" type="button" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-100 transition">
+          <svg class="hidden sm:block w-4 h-4 text-lime-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           <span class="hidden sm:inline">匯率換算</span>
-          <span id="headerRateBadge" class="text-[11px] text-lime-300 font-mono">0.006119</span>
+          <span id="headerRateBadge" class="text-[11px] text-lime-300 font-mono whitespace-nowrap">1 MOP=163.4 KRW</span>
         </button>
         <button id="btnOpenGuide" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-100 transition">
           <svg class="w-4 h-4 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
@@ -305,11 +305,11 @@
 
         <div class="pt-3 border-t border-slate-100 space-y-2">
           <div class="flex items-center justify-between">
-            <label for="rateInput" class="text-xs font-semibold text-slate-600">全站套用匯率（1 KRW = ? MOP）</label>
-            <button id="btnResetRate" type="button" class="text-xs text-lime-700 hover:text-lime-900 font-medium underline">還原 0.006119</button>
+            <label for="rateInput" class="text-xs font-semibold text-slate-600">全站套用匯率（1 MOP = ? KRW）</label>
+            <button id="btnResetRate" type="button" class="text-xs text-lime-700 hover:text-lime-900 font-medium underline">還原 163.43</button>
           </div>
-          <input id="rateInput" type="number" step="0.000001" min="0.0001" value="0.006119" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/15" />
-          <p class="text-[11px] text-slate-500">預設為 2026-12-06 Wise 中間市價（1 KRW = 0.006119 MOP），四捨五入至角，實際換匯另加手續費。</p>
+          <input id="rateInput" type="number" inputmode="decimal" step="0.01" min="1" value="163.43" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/15" />
+          <p class="text-[11px] text-slate-500">預設為 2026-12-06 Wise 中間市價（1 MOP ≈ 163.43 KRW，即 1 KRW = 0.006119 MOP），四捨五入至角，實際換匯另加手續費。</p>
         </div>
       </div>
     </div>
@@ -333,8 +333,8 @@
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <div class="text-xs font-bold text-slate-500 uppercase">核實匯率</div>
-            <p class="mt-1 font-medium text-slate-900 font-mono">1 KRW = 0.006119 MOP</p>
-            <p class="text-xs text-slate-500 mt-1">Wise 中間市價（2026-12-06）；MOP 四捨五入至角，實際換匯另加手續費。</p>
+            <p class="mt-1 font-medium text-slate-900 font-mono">1 MOP ≈ 163.43 KRW</p>
+            <p class="text-xs text-slate-500 mt-1">Wise 中間市價（2026-12-06，1 KRW = 0.006119 MOP）；MOP 四捨五入至角，實際換匯另加手續費。</p>
           </div>
         </div>
 
@@ -2437,7 +2437,8 @@
       document.getElementById("barBoughtKrw").textContent = "(" + formatKrw(boughtKrw) + ")";
       document.getElementById("barAllMop").textContent = formatMop(allKrw);
       document.getElementById("barAllKrw").textContent = "(" + formatKrw(allKrw) + ")";
-      document.getElementById("headerRateBadge").textContent = state.rate.toFixed(6);
+      const krwPerMop = state.rate > 0 ? (1 / state.rate) : (1 / DEFAULT_RATE);
+      document.getElementById("headerRateBadge").textContent = `1 MOP=${krwPerMop.toFixed(1)} KRW`;
     }
 
     function openModal(id) {
@@ -2567,7 +2568,8 @@
     }
 
     function openBudgetModal() {
-      document.getElementById("budgetModalRate").textContent = `1 KRW = ${state.rate.toFixed(6)} MOP`;
+      const krwPerMop = state.rate > 0 ? (1 / state.rate) : (1 / DEFAULT_RATE);
+      document.getElementById("budgetModalRate").textContent = `1 MOP = ${krwPerMop.toFixed(2)} KRW`;
       const stores = [
         { key: "oliveyoung", name: "Olive Young", badge: "bg-lime-100 text-lime-800" },
         { key: "daiso", name: "Daiso", badge: "bg-red-100 text-red-700" },
@@ -3697,7 +3699,7 @@
     document.addEventListener("DOMContentLoaded", () => {
       loadState();
       document.getElementById("toggleLatestPrice").checked = state.useLatestPrice;
-      document.getElementById("rateInput").value = state.rate;
+      document.getElementById("rateInput").value = (1 / state.rate).toFixed(2);
       syncConverterFromKrw();
       renderAll();
 
@@ -4005,7 +4007,7 @@
       });
 
       document.getElementById("btnOpenConverter").addEventListener("click", () => {
-        document.getElementById("rateInput").value = state.rate;
+        document.getElementById("rateInput").value = (1 / state.rate).toFixed(2);
         syncConverterFromKrw();
         openModal("converterModal");
       });
@@ -4016,9 +4018,9 @@
       document.getElementById("calcKrw").addEventListener("input", syncConverterFromKrw);
       document.getElementById("calcMop").addEventListener("input", syncConverterFromMop);
       document.getElementById("rateInput").addEventListener("input", (e) => {
-        const val = parseFloat(e.target.value);
-        if (Number.isFinite(val) && val > 0) {
-          state.rate = val;
+        const krwPerMop = parseFloat(e.target.value);
+        if (Number.isFinite(krwPerMop) && krwPerMop > 0) {
+          state.rate = 1 / krwPerMop;
           saveState();
           syncConverterFromKrw();
           renderItems();
@@ -4027,12 +4029,12 @@
       });
       document.getElementById("btnResetRate").addEventListener("click", () => {
         state.rate = DEFAULT_RATE;
-        document.getElementById("rateInput").value = DEFAULT_RATE;
+        document.getElementById("rateInput").value = (1 / DEFAULT_RATE).toFixed(2);
         saveState();
         syncConverterFromKrw();
         renderItems();
         updateSummaryBar();
-        showToast("已還原 PDF 核實匯率 0.006119");
+        showToast("已還原預設匯率 1 MOP ≈ 163.43 KRW");
       });
       document.querySelectorAll("[data-quick-krw]").forEach(btn => {
         btn.addEventListener("click", () => {
