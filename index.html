@@ -63,6 +63,13 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    @keyframes aiFlashBg {
+      0% { background-color: #ede9fe; border-color: #8b5cf6; }
+      100% { background-color: #f8fafc; border-color: #e2e8f0; }
+    }
+    .ai-filled-flash {
+      animation: aiFlashBg 1.5s ease-out;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-lime-200 selection:text-slate-900">
@@ -393,9 +400,66 @@
 
       <!-- Form Body -->
       <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <!-- Collapsible Gemini AI Key Bar -->
+        <div class="rounded-2xl border border-violet-200/80 bg-violet-50/60 overflow-hidden">
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base shrink-0">✨</span>
+              <span id="aiKeyStatusBadge" class="text-xs font-bold text-violet-800 truncate">AI 識圖自動查資料（未設定免費 Key）</span>
+            </div>
+            <button type="button" id="btnToggleAiConfig" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-violet-200 hover:bg-violet-100 text-[11px] font-bold text-violet-700 transition">設定 AI Key</button>
+          </div>
+          <div id="aiKeyConfigPanel" class="hidden px-3.5 pb-3.5 pt-2 border-t border-violet-200/70 bg-white/90 space-y-2.5 text-xs">
+            <p class="text-slate-600 leading-relaxed">
+              貼上你自己的免費 <strong>Google Gemini API Key</strong>，之後只要上傳商品／店舖截圖，AI 就會自動辨識並幫你填好晒中文名、韓文名、價錢、規格同功用：
+            </p>
+            <ol class="list-decimal list-inside text-[11px] text-slate-600 space-y-1 bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+              <li>前往 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-violet-700 font-bold underline">Google AI Studio 拎免費 API Key ↗</a>（用 Google 帳號登入）</li>
+              <li>按 <strong>Create API key</strong> 複製條 Key（<code class="font-mono text-[10px] bg-slate-200/70 px-1 rounded">AIza...</code> 開頭）</li>
+              <li>貼落下面按「儲存」— <strong>只會保存在你呢部機嘅瀏覽器，唔會上傳或匯出</strong></li>
+            </ol>
+            <div class="flex items-center gap-1.5">
+              <input id="aiApiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="貼上 Gemini API Key (AIza...)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
+              <button type="button" id="btnToggleAiKeyVis" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] text-slate-600 font-semibold" title="顯示或隱藏">顯示</button>
+              <button type="button" id="btnSaveAiKey" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition">儲存</button>
+              <button type="button" id="btnClearAiKey" class="hidden px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold">清除</button>
+            </div>
+            <label class="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer select-none">
+              <input id="aiAutoRunToggle" type="checkbox" checked class="w-3.5 h-3.5 rounded text-violet-600 focus:ring-violet-500" />
+              <span>上傳相片後自動用 AI 識圖查資料</span>
+            </label>
+          </div>
+        </div>
+
         <!-- Product Form -->
         <form id="customProductForm" class="space-y-3.5">
           <input type="hidden" id="cpEditId" value="" />
+
+          <!-- Photo Upload + AI Auto-Fill (Step 1 at top!) -->
+          <div class="rounded-2xl bg-gradient-to-br from-violet-50/70 via-white to-lime-50/70 border border-violet-200/80 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold text-slate-800">📷 Step 1 · 上傳商品相片（支援手機揀相／影相／Ctrl+V 貼圖）</label>
+              <button type="button" id="cpClearImg" class="hidden text-[11px] text-rose-600 hover:underline font-semibold shrink-0">清除相片</button>
+            </div>
+            <div class="flex items-center gap-3">
+              <div id="cpImgPreviewBox" class="w-20 h-20 rounded-xl border border-slate-200 bg-white overflow-hidden flex items-center justify-center shrink-0 text-[10px] text-slate-400 shadow-sm">無相片</div>
+              <div class="flex-1 space-y-2 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer shadow-sm transition">
+                    <span>📷 上傳／影商品相</span>
+                    <input id="cpImgFile" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button type="button" id="btnAiLookupProduct" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-sm transition">
+                    <span id="cpAiBtnIcon">✨</span>
+                    <span id="cpAiBtnText">AI 識圖自動查資料</span>
+                  </button>
+                </div>
+                <input id="cpImgUrl" type="url" placeholder="或貼上圖片網址 https://..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
+              </div>
+            </div>
+            <div id="cpAiStatus" class="hidden rounded-xl px-3 py-2 text-xs leading-relaxed"></div>
+          </div>
+
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">商店分類</label>
@@ -423,7 +487,7 @@
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">中文名稱 <span class="text-rose-500">*</span></label>
-            <input id="cpZh" type="text" required placeholder="例如：Torriden 護唇精華 11ml" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
+            <input id="cpZh" type="text" required placeholder="上傳相片按 AI 識圖會自動填，或自行輸入" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
           </div>
 
           <div>
@@ -448,27 +512,25 @@
             <textarea id="cpEffect" rows="2" placeholder="例如：保濕修護嘴唇、唔笠，適合乾燥天氣" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30"></textarea>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">備註／來源（選填）</label>
-            <input id="cpNote" type="text" placeholder="例如：IG 推薦／幫朋友代購" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">英文名稱／品牌（選填）</label>
+              <input id="cpEn" type="text" placeholder="例如：Torriden Solid In Lip Essence" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">適合膚質／對象（選填）</label>
+              <input id="cpSkin" type="text" placeholder="例如：乾肌、敏感肌適用" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
+            </div>
           </div>
 
-          <!-- Photo Upload / URL -->
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-semibold text-slate-700">商品相片（選填）</label>
-              <button type="button" id="cpClearImg" class="hidden text-[11px] text-rose-600 hover:underline font-semibold">清除相片</button>
-            </div>
-            <div class="flex items-center gap-3">
-              <div id="cpImgPreviewBox" class="w-16 h-16 rounded-xl border border-slate-200 bg-white overflow-hidden flex items-center justify-center shrink-0 text-[10px] text-slate-400">無相片</div>
-              <div class="flex-1 space-y-1.5 min-w-0">
-                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer transition">
-                  <span>📷 上傳手機／電腦相片</span>
-                  <input id="cpImgFile" type="file" accept="image/*" class="hidden" />
-                </label>
-                <input id="cpImgUrl" type="url" placeholder="或貼上圖片網址 https://..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
-              </div>
-            </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">評價摘要／備註（選填）</label>
+            <textarea id="cpNote" rows="2" placeholder="例如：IG 推薦／幫朋友代購／評價超好唔笠" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">產品參考連結（選填）</label>
+            <input id="cpUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-lime-500/30" />
           </div>
 
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
@@ -480,6 +542,32 @@
         <!-- Store Form -->
         <form id="customStoreForm" class="hidden space-y-3.5">
           <input type="hidden" id="csEditId" value="" />
+
+          <!-- Store Photo Upload + AI Auto-Fill -->
+          <div class="rounded-2xl bg-gradient-to-br from-violet-50/70 via-white to-sky-50/70 border border-violet-200/80 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold text-slate-800">📷 Step 1 · 上傳店舖／地圖／IG 截圖 · AI 自動查資料</label>
+              <button type="button" id="csClearImg" class="hidden text-[11px] text-rose-600 hover:underline font-semibold shrink-0">清除相片</button>
+            </div>
+            <div class="flex items-center gap-3">
+              <div id="csImgPreviewBox" class="w-20 h-16 rounded-xl border border-slate-200 bg-white overflow-hidden flex items-center justify-center shrink-0 text-[10px] text-slate-400 shadow-sm">無相片</div>
+              <div class="flex-1 space-y-2 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer shadow-sm transition">
+                    <span>📷 上傳店舖相／截圖</span>
+                    <input id="csImgFile" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button type="button" id="btnAiLookupStore" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-sm transition">
+                    <span id="csAiBtnIcon">✨</span>
+                    <span id="csAiBtnText">AI 識圖自動查店舖</span>
+                  </button>
+                </div>
+                <input id="csImgUrl" type="url" placeholder="或貼上圖片網址 https://..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
+              </div>
+            </div>
+            <div id="csAiStatus" class="hidden rounded-xl px-3 py-2 text-xs leading-relaxed"></div>
+          </div>
+
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">店舖分頁</label>
@@ -530,24 +618,6 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">店舖簡介／備註（選填）</label>
             <input id="csType" type="text" placeholder="例如：香氛旗艦店，打卡位超靚" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
-          </div>
-
-          <!-- Store Photo Upload / URL -->
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-semibold text-slate-700">店舖相片（選填）</label>
-              <button type="button" id="csClearImg" class="hidden text-[11px] text-rose-600 hover:underline font-semibold">清除相片</button>
-            </div>
-            <div class="flex items-center gap-3">
-              <div id="csImgPreviewBox" class="w-20 h-14 rounded-xl border border-slate-200 bg-white overflow-hidden flex items-center justify-center shrink-0 text-[10px] text-slate-400">無相片</div>
-              <div class="flex-1 space-y-1.5 min-w-0">
-                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer transition">
-                  <span>📷 上傳店舖相片</span>
-                  <input id="csImgFile" type="file" accept="image/*" class="hidden" />
-                </label>
-                <input id="csImgUrl" type="url" placeholder="或貼上圖片網址 https://..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30" />
-              </div>
-            </div>
           </div>
 
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
@@ -2743,11 +2813,115 @@
       }
     }
 
-    // Custom Add/Edit Modal & Image Compression Helpers
-    let pendingProductImg = null;
-    let pendingStoreImg = null;
+    // Custom Add/Edit Modal, Image Compression & Gemini AI Vision Lookup
+    const GEMINI_KEY_STORAGE = "kr_shopping_gemini_key";
+    const AI_AUTORUN_STORAGE = "kr_shopping_ai_autorun";
+    const GEMINI_MODELS = [
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash",
+      "gemini-3.6-flash",
+      "gemini-4-hydrogen",
+      "gemini-2.5-flash"
+    ];
 
-    function compressImageFile(file, maxSide) {
+    let pendingProductImg = null;
+    let pendingProductAiImg = null;
+    let pendingStoreImg = null;
+    let pendingStoreAiImg = null;
+    let aiLookupBusy = false;
+
+    function getGeminiApiKey() {
+      try {
+        return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function setGeminiApiKey(key) {
+      const cleaned = String(key || "").trim();
+      try {
+        if (cleaned) localStorage.setItem(GEMINI_KEY_STORAGE, cleaned);
+        else localStorage.removeItem(GEMINI_KEY_STORAGE);
+      } catch (e) {}
+      refreshAiKeyUi();
+    }
+
+    function getAiAutoRun() {
+      try {
+        const v = localStorage.getItem(AI_AUTORUN_STORAGE);
+        return v === null ? true : v === "1";
+      } catch (e) {
+        return true;
+      }
+    }
+
+    function setAiAutoRun(enabled) {
+      try {
+        localStorage.setItem(AI_AUTORUN_STORAGE, enabled ? "1" : "0");
+      } catch (e) {}
+    }
+
+    function refreshAiKeyUi() {
+      const key = getGeminiApiKey();
+      const badge = document.getElementById("aiKeyStatusBadge");
+      const toggleBtn = document.getElementById("btnToggleAiConfig");
+      const clearBtn = document.getElementById("btnClearAiKey");
+      const input = document.getElementById("aiApiKeyInput");
+      const autoToggle = document.getElementById("aiAutoRunToggle");
+      if (autoToggle) autoToggle.checked = getAiAutoRun();
+      if (key) {
+        badge.textContent = "AI 識圖自動查資料已就緒（點相即可自動填）";
+        badge.className = "text-xs font-bold text-emerald-700 truncate";
+        toggleBtn.textContent = "管理 Key";
+        clearBtn.classList.remove("hidden");
+        if (input && !input.value) input.value = key;
+      } else {
+        badge.textContent = "AI 識圖自動查資料（免費設定 30 秒搞掂）";
+        badge.className = "text-xs font-bold text-violet-800 truncate";
+        toggleBtn.textContent = "設定 AI Key";
+        clearBtn.classList.add("hidden");
+        if (input) input.value = "";
+      }
+    }
+
+    function setAiStatusBox(elId, type, htmlMsg) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (!htmlMsg) {
+        el.classList.add("hidden");
+        el.innerHTML = "";
+        return;
+      }
+      el.classList.remove("hidden");
+      const palette = {
+        loading: "bg-violet-50 border border-violet-200 text-violet-800",
+        success: "bg-emerald-50 border border-emerald-200 text-emerald-800",
+        warn: "bg-amber-50 border border-amber-200 text-amber-800",
+        error: "bg-rose-50 border border-rose-200 text-rose-800"
+      };
+      el.className = `rounded-xl px-3 py-2 text-xs leading-relaxed ${palette[type] || palette.loading}`;
+      el.innerHTML = htmlMsg;
+    }
+
+    function flashField(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove("ai-filled-flash");
+      void el.offsetWidth;
+      el.classList.add("ai-filled-flash");
+    }
+
+    function setFieldValueWithFlash(elId, val) {
+      if (val === undefined || val === null || val === "") return;
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.value = String(val);
+      flashField(elId);
+    }
+
+    function compressImageFile(file, maxSide, quality) {
+      const q = quality || 0.8;
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("讀取相片失敗"));
@@ -2773,12 +2947,360 @@
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.8));
+            resolve(canvas.toDataURL("image/jpeg", q));
           };
           img.src = String(reader.result || "");
         };
         reader.readAsDataURL(file);
       });
+    }
+
+    async function tryUrlToBase64(url) {
+      try {
+        const resp = await fetch(url, { mode: "cors" });
+        if (!resp.ok) return null;
+        const blob = await resp.blob();
+        if (!blob.type.startsWith("image/")) return null;
+        return await compressImageFile(blob, 1024, 0.85);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function extractJsonObject(rawText) {
+      const text = String(rawText || "").trim();
+      const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        const start = cleaned.indexOf("{");
+        const end = cleaned.lastIndexOf("}");
+        if (start >= 0 && end > start) {
+          return JSON.parse(cleaned.slice(start, end + 1));
+        }
+        throw new Error("AI 回傳格式未能解析，請再試一次");
+      }
+    }
+
+    async function invokeGeminiSingle(apiKey, model, parts, useSearch) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const body = {
+        contents: [{ role: "user", parts }],
+        generationConfig: { temperature: 0.2 }
+      };
+      if (useSearch) {
+        body.tools = [{ google_search: {} }];
+      }
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify(body)
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const errMsg = (json && json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
+        const err = new Error(errMsg);
+        err.status = res.status;
+        throw err;
+      }
+      const candidate = json && json.candidates && json.candidates[0];
+      const outParts = (candidate && candidate.content && candidate.content.parts) || [];
+      const text = outParts
+        .filter(p => p && typeof p.text === "string" && !p.thought)
+        .map(p => p.text)
+        .join("\n")
+        .trim();
+      if (!text) throw new Error("AI 未能從呢張圖片辨識出資料，請換一張清晰啲嘅圖試下");
+      const grounding = candidate && candidate.groundingMetadata;
+      const usedSearch = !!(useSearch && grounding && (
+        (grounding.webSearchQueries && grounding.webSearchQueries.length) ||
+        (grounding.groundingChunks && grounding.groundingChunks.length)
+      ));
+      return { text, model, usedSearch };
+    }
+
+    async function discoverFallbackModel(apiKey) {
+      try {
+        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+          headers: { "x-goog-api-key": apiKey }
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const models = (data && data.models) || [];
+        const usable = models.filter(m =>
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes("generateContent") &&
+          /gemini/i.test(m.name || "") &&
+          !/embedding|tts|imagen|veo|live/i.test(m.name || "")
+        );
+        const preferred = usable.find(m => /flash-lite|flash|hydrogen/i.test(m.name)) || usable[0];
+        return preferred ? preferred.name.replace(/^models\//, "") : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function callGeminiVisionLookup(mode, imageDataUrl, imageUrlFallback) {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        const err = new Error("NO_KEY");
+        err.code = "NO_KEY";
+        throw err;
+      }
+
+      const productPrompt = `你是一位精通韓國美妝、Olive Young、Daiso、韓國藥局（약국）及首爾潮流購物嘅香港／澳門旅遊購物專家。
+請仔細辨識圖片中的韓國商品（包括包裝上的韓文、英文、容量、品牌、IG 截圖文字等），並盡量查詢其在韓國當地嘅最新參考售價及產品詳細資料。
+
+請只回傳一個純 JSON 物件（不要任何 markdown 說明或額外文字），欄位如下：
+{
+  "store": "oliveyoung | daiso | pharmacy | popup | other（最常買到呢件商品嘅商店分類）",
+  "tag": "自訂 | 保濕／補水 | 淡黑眼圈／眼周 | 旅行／日常 | 一般藥 | 快閃贈品 | 原本清單（揀最貼切一個）",
+  "zh": "繁體中文完整商品名（含品牌及容量／入數，例如：東和藥品 CuLip 唇炎修護軟膏 8g）",
+  "ko": "準確嘅韓文官方商品名稱（用於給韓國店員睇大字卡，例如：동화약품 큐립연고）",
+  "en": "英文品牌及產品名稱",
+  "priceKrw": 整數韓元參考價（例如 12000；若完全無法確定請填 0）,
+  "spec": "規格／容量／入數（例如：50ml／1+1 企劃組）",
+  "effect": "繁體中文（港澳口吻）簡明介紹主要成分、功用及必買亮點（約 30-60 字）",
+  "skin": "適合膚質／適用對象或症狀（例如：乾肌、敏弱肌、唇炎裂口）",
+  "review": "韓國及台灣／港澳網友評價摘要、購買貼士或使用注意（約 30-70 字）",
+  "url": "官方產品頁或 Olive Young／韓國藥品資訊網址（若無確切網址請填 \"\"）"
+}`;
+
+      const storePrompt = `你是一位精通首爾聖水洞、弘大、明洞、漢南洞、貓用品店及韓國人氣打卡店舖嘅旅遊購物專家。
+請仔細辨識圖片中的韓國店舖（包括招牌、IG 截圖、Naver Map 截圖或店面相片），並查詢該店舖嘅準確韓文名稱、地址、營業時間及必買推薦。
+
+請只回傳一個純 JSON 物件（不要任何 markdown 說明或額外文字），欄位如下：
+{
+  "category": "seongsu | cats | otherStores（聖水洞揀 seongsu，寵物／貓用品店揀 cats，其餘首爾地區揀 otherStores）",
+  "area": "所屬商圈地區（例如：聖水洞／弘大／明洞／漢南洞）",
+  "zh": "中文或英文店舖名稱",
+  "ko": "準確韓文店名（用於給的士司機睇及 Naver Map 搜尋）",
+  "address": "完整韓文道路名地址（例如：서울 성동구 연무장5길 8）",
+  "hours": "營業時間（例如：每日 11:00–21:00）",
+  "phone": "韓國電話號碼（若無請填 \"\"）",
+  "type": "繁體中文簡短店舖特色簡介（約 15-35 字）",
+  "buyItems": ["推薦必買商品1 韓元整數參考價（例如：蛋形護手霜 32000）", "推薦必買商品2 韓元整數參考價"]
+}`;
+
+      const promptText = mode === "store" ? storePrompt : productPrompt;
+      const parts = [];
+      let base64Data = imageDataUrl;
+      if (!base64Data && imageUrlFallback) {
+        base64Data = await tryUrlToBase64(imageUrlFallback);
+      }
+      if (base64Data && base64Data.startsWith("data:")) {
+        const m = base64Data.match(/^data:([^;]+);base64,(.+)$/);
+        if (m) {
+          parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+        }
+        parts.push({ text: promptText });
+      } else if (imageUrlFallback) {
+        parts.push({ text: `${promptText}\n\n商品／店舖圖片網址參考：${imageUrlFallback}` });
+      } else {
+        throw new Error("請先上傳一張圖片或貼上圖片網址");
+      }
+
+      let lastErr = null;
+      const triedModels = [];
+      for (const model of GEMINI_MODELS) {
+        triedModels.push(model);
+        try {
+          const res = await invokeGeminiSingle(apiKey, model, parts, true);
+          return { data: extractJsonObject(res.text), model: res.model, usedSearch: res.usedSearch };
+        } catch (err) {
+          lastErr = err;
+          const msg = String(err.message || "");
+          if (err.status === 401 || /API_KEY_INVALID|API key not valid|invalid api key/i.test(msg)) {
+            throw new Error("Gemini API Key 無效，請檢查有無複製漏字或去 Google AI Studio 重新建立");
+          }
+          // If search grounding isn't available on this key/tier, retry same model without Google Search tool
+          if (err.status === 400 || err.status === 403 || /search|grounding|tool|billing|not available/i.test(msg)) {
+            try {
+              const res2 = await invokeGeminiSingle(apiKey, model, parts, false);
+              return { data: extractJsonObject(res2.text), model: res2.model, usedSearch: false };
+            } catch (err2) {
+              lastErr = err2;
+              if (err2.status === 404 || err2.status === 429 || err2.status === 403) continue;
+            }
+          }
+          if (err.status === 404 || err.status === 429 || err.status === 503) {
+            continue;
+          }
+        }
+      }
+
+      // Auto-discover available model if all preset IDs failed
+      const discovered = await discoverFallbackModel(apiKey);
+      if (discovered && !triedModels.includes(discovered)) {
+        try {
+          const res = await invokeGeminiSingle(apiKey, discovered, parts, true);
+          return { data: extractJsonObject(res.text), model: res.model, usedSearch: res.usedSearch };
+        } catch (e1) {
+          const res2 = await invokeGeminiSingle(apiKey, discovered, parts, false);
+          return { data: extractJsonObject(res2.text), model: res2.model, usedSearch: false };
+        }
+      }
+
+      throw lastErr || new Error("AI 辨識失敗，請稍後再試");
+    }
+
+    async function runAiProductLookup() {
+      if (aiLookupBusy) return;
+      const imgUrlVal = document.getElementById("cpImgUrl").value.trim();
+      const aiImg = pendingProductAiImg || (pendingProductImg && pendingProductImg.startsWith("data:") ? pendingProductImg : null);
+      if (!aiImg && !imgUrlVal) {
+        setAiStatusBox("cpAiStatus", "warn", "👆 請先按「📷 上傳／影商品相」或者直接 Ctrl+V 貼上商品截圖，再按 AI 識圖！");
+        return;
+      }
+      if (!getGeminiApiKey()) {
+        document.getElementById("aiKeyConfigPanel").classList.remove("hidden");
+        document.getElementById("aiApiKeyInput").focus();
+        setAiStatusBox("cpAiStatus", "warn", "🔑 仲未設定免費 Gemini API Key！請喺上面貼上 Google AI Studio 免費 Key 按「儲存」，之後一上傳相片就會自動幫你查晒全部商品資料。");
+        return;
+      }
+
+      aiLookupBusy = true;
+      const btn = document.getElementById("btnAiLookupProduct");
+      const icon = document.getElementById("cpAiBtnIcon");
+      const text = document.getElementById("cpAiBtnText");
+      btn.disabled = true;
+      icon.textContent = "⏳";
+      text.textContent = "AI 辨識及查資料中…";
+      setAiStatusBox("cpAiStatus", "loading", "🔍 AI 正在讀取圖片包裝文字並查詢韓國商品名稱、價錢、規格同功用，大約需時 3–8 秒…");
+
+      try {
+        const { data, model, usedSearch } = await callGeminiVisionLookup("product", aiImg, imgUrlVal);
+        const validStores = ["oliveyoung", "daiso", "pharmacy", "popup", "other"];
+        if (data.store && validStores.includes(data.store)) {
+          setFieldValueWithFlash("cpStore", data.store);
+        }
+        if (data.tag && SUBTAGS.includes(data.tag) && data.tag !== "全部") {
+          setFieldValueWithFlash("cpTag", data.tag);
+        }
+        setFieldValueWithFlash("cpZh", data.zh);
+        setFieldValueWithFlash("cpKo", data.ko);
+        setFieldValueWithFlash("cpEn", data.en);
+        const krw = parseInt(String(data.priceKrw || "").replace(/[^\d]/g, ""), 10);
+        if (Number.isFinite(krw) && krw > 0) {
+          setFieldValueWithFlash("cpPrice", krw);
+          updateCpPriceHint();
+        }
+        setFieldValueWithFlash("cpSpec", data.spec);
+        setFieldValueWithFlash("cpEffect", data.effect);
+        setFieldValueWithFlash("cpSkin", data.skin);
+        setFieldValueWithFlash("cpNote", data.review);
+        if (data.url && /^https?:\/\//i.test(String(data.url).trim())) {
+          setFieldValueWithFlash("cpUrl", String(data.url).trim());
+        }
+
+        const searchBadge = usedSearch ? "（已連網實時查價）" : "（視覺辨識參考價，到店可再微調）";
+        setAiStatusBox("cpAiStatus", "success", `✅ <strong>AI 已自動查好並填晒資料！</strong>${searchBadge}<br><span class="text-[11px] opacity-80">核對一下資料無問題，直接碌落最底按「加入購物清單」就搞掂！（模型：${escapeHtml(model)}）</span>`);
+        showToast("✨ AI 已自動填好商品資料！");
+      } catch (err) {
+        setAiStatusBox("cpAiStatus", "error", `⚠️ AI 查資料失敗：${escapeHtml(err.message || "未知錯誤")}`);
+      } finally {
+        aiLookupBusy = false;
+        btn.disabled = false;
+        icon.textContent = "✨";
+        text.textContent = "AI 識圖自動查資料";
+      }
+    }
+
+    async function runAiStoreLookup() {
+      if (aiLookupBusy) return;
+      const imgUrlVal = document.getElementById("csImgUrl").value.trim();
+      const aiImg = pendingStoreAiImg || (pendingStoreImg && pendingStoreImg.startsWith("data:") ? pendingStoreImg : null);
+      if (!aiImg && !imgUrlVal) {
+        setAiStatusBox("csAiStatus", "warn", "👆 請先上傳店舖相片、地圖截圖或 IG 截圖，再按 AI 識圖！");
+        return;
+      }
+      if (!getGeminiApiKey()) {
+        document.getElementById("aiKeyConfigPanel").classList.remove("hidden");
+        document.getElementById("aiApiKeyInput").focus();
+        setAiStatusBox("csAiStatus", "warn", "🔑 仲未設定免費 Gemini API Key！請喺上面貼上 Google AI Studio 免費 Key 按「儲存」，之後一上傳截圖就會自動幫你查好店名、地址、營業時間同必買清單。");
+        return;
+      }
+
+      aiLookupBusy = true;
+      const btn = document.getElementById("btnAiLookupStore");
+      const icon = document.getElementById("csAiBtnIcon");
+      const text = document.getElementById("csAiBtnText");
+      btn.disabled = true;
+      icon.textContent = "⏳";
+      text.textContent = "AI 辨識店舖中…";
+      setAiStatusBox("csAiStatus", "loading", "🔍 AI 正在辨識店舖並查詢地址、營業時間同推薦必買項目…");
+
+      try {
+        const { data, model, usedSearch } = await callGeminiVisionLookup("store", aiImg, imgUrlVal);
+        const validCats = ["seongsu", "cats", "otherStores"];
+        if (data.category && validCats.includes(data.category)) {
+          setFieldValueWithFlash("csCategory", data.category);
+        }
+        setFieldValueWithFlash("csArea", data.area);
+        setFieldValueWithFlash("csZh", data.zh);
+        setFieldValueWithFlash("csKo", data.ko);
+        setFieldValueWithFlash("csAddress", data.address);
+        setFieldValueWithFlash("csHours", data.hours);
+        setFieldValueWithFlash("csPhone", data.phone);
+        setFieldValueWithFlash("csType", data.type);
+        if (Array.isArray(data.buyItems) && data.buyItems.length) {
+          setFieldValueWithFlash("csBuyItems", data.buyItems.map(x => String(x || "").trim()).filter(Boolean).join("\n"));
+        }
+
+        const searchBadge = usedSearch ? "（已連網核對地址）" : "（視覺辨識）";
+        setAiStatusBox("csAiStatus", "success", `✅ <strong>AI 已自動查好店舖資料！</strong>${searchBadge}<br><span class="text-[11px] opacity-80">核對後按「加入店舖清單」即可！（模型：${escapeHtml(model)}）</span>`);
+        showToast("✨ AI 已自動填好店舖資料！");
+      } catch (err) {
+        setAiStatusBox("csAiStatus", "error", `⚠️ AI 查店舖失敗：${escapeHtml(err.message || "未知錯誤")}`);
+      } finally {
+        aiLookupBusy = false;
+        btn.disabled = false;
+        icon.textContent = "✨";
+        text.textContent = "AI 識圖自動查店舖";
+      }
+    }
+
+    async function handleUploadedProductImageFile(file) {
+      try {
+        const [thumb, aiRes] = await Promise.all([
+          compressImageFile(file, 360, 0.8),
+          compressImageFile(file, 1024, 0.85)
+        ]);
+        pendingProductImg = thumb;
+        pendingProductAiImg = aiRes;
+        document.getElementById("cpImgUrl").value = "";
+        updateImgPreview("cpImgPreviewBox", "cpClearImg", pendingProductImg);
+        if (getGeminiApiKey() && getAiAutoRun()) {
+          runAiProductLookup();
+        } else if (!getGeminiApiKey()) {
+          setAiStatusBox("cpAiStatus", "warn", "📷 相片已載入！想自動查好晒商品名同價錢？按上面「設定 AI Key」貼上免費 Gemini Key 後按「✨ AI 識圖自動查資料」即可。");
+        }
+      } catch (err) {
+        showToast("相片讀取失敗，請換一張試下");
+      }
+    }
+
+    async function handleUploadedStoreImageFile(file) {
+      try {
+        const [thumb, aiRes] = await Promise.all([
+          compressImageFile(file, 480, 0.8),
+          compressImageFile(file, 1024, 0.85)
+        ]);
+        pendingStoreImg = thumb;
+        pendingStoreAiImg = aiRes;
+        document.getElementById("csImgUrl").value = "";
+        updateImgPreview("csImgPreviewBox", "csClearImg", pendingStoreImg);
+        if (getGeminiApiKey() && getAiAutoRun()) {
+          runAiStoreLookup();
+        } else if (!getGeminiApiKey()) {
+          setAiStatusBox("csAiStatus", "warn", "📷 相片已載入！按上面「設定 AI Key」貼上免費 Gemini Key 後按「✨ AI 識圖自動查店舖」即可自動填資料。");
+        }
+      } catch (err) {
+        showToast("相片讀取失敗，請換一張試下");
+      }
     }
 
     function updateImgPreview(boxId, clearBtnId, src) {
@@ -2825,6 +3347,7 @@
       const mode = forcedMode || (isCurrentlyStoreTab ? "store" : "product");
       document.getElementById("addModalTitle").textContent = "自行新增商品／店舖";
       document.getElementById("addModeSwitchWrap").classList.remove("hidden");
+      refreshAiKeyUi();
 
       // Reset product form
       document.getElementById("customProductForm").reset();
@@ -2834,7 +3357,9 @@
         document.getElementById("cpStore").value = state.activeStore;
       }
       pendingProductImg = null;
+      pendingProductAiImg = null;
       updateImgPreview("cpImgPreviewBox", "cpClearImg", null);
+      setAiStatusBox("cpAiStatus", "loading", "");
       updateCpPriceHint();
 
       // Reset store form
@@ -2845,7 +3370,9 @@
         document.getElementById("csCategory").value = state.activeStore;
       }
       pendingStoreImg = null;
+      pendingStoreAiImg = null;
       updateImgPreview("csImgPreviewBox", "csClearImg", null);
+      setAiStatusBox("csAiStatus", "loading", "");
 
       setAddModalMode(mode);
       openModal("addItemModal");
@@ -2855,6 +3382,7 @@
       const p = state.customProducts.find(x => x.id === productId);
       if (!p) return;
       closeModal("detailModal");
+      refreshAiKeyUi();
       document.getElementById("addModalTitle").textContent = "編輯自訂商品";
       document.getElementById("addModeSwitchWrap").classList.add("hidden");
       setAddModalMode("product");
@@ -2864,13 +3392,18 @@
       document.getElementById("cpTag").value = SUBTAGS.includes(p.tag) ? p.tag : "自訂";
       document.getElementById("cpZh").value = p.zh || "";
       document.getElementById("cpKo").value = p.ko === p.zh ? "" : (p.ko || "");
+      document.getElementById("cpEn").value = p.en || "";
       document.getElementById("cpPrice").value = p.priceKrw > 0 ? p.priceKrw : "";
       document.getElementById("cpSpec").value = p.spec || "";
       document.getElementById("cpEffect").value = p.effect || "";
+      document.getElementById("cpSkin").value = p.skin || "";
       document.getElementById("cpNote").value = p.review || "";
+      document.getElementById("cpUrl").value = p.url || "";
       document.getElementById("cpImgUrl").value = p.img && !p.img.startsWith("data:") ? p.img : "";
       pendingProductImg = p.img || null;
+      pendingProductAiImg = p.img && p.img.startsWith("data:") ? p.img : null;
       updateImgPreview("cpImgPreviewBox", "cpClearImg", pendingProductImg);
+      setAiStatusBox("cpAiStatus", "loading", "");
       updateCpPriceHint();
       document.getElementById("cpSubmitBtn").textContent = "儲存修改";
       openModal("addItemModal");
@@ -2879,6 +3412,7 @@
     function openEditStoreModal(storeId) {
       const s = state.customStores.find(x => x.id === storeId);
       if (!s) return;
+      refreshAiKeyUi();
       document.getElementById("addModalTitle").textContent = "編輯自訂店舖";
       document.getElementById("addModeSwitchWrap").classList.add("hidden");
       setAddModalMode("store");
@@ -2896,7 +3430,9 @@
       document.getElementById("csBuyItems").value = existingBuy.map(it => it.priceKrw > 0 ? `${it.text} ${it.priceKrw}` : it.text).join("\n");
       document.getElementById("csImgUrl").value = s.img && !s.img.startsWith("data:") ? s.img : "";
       pendingStoreImg = s.img || null;
+      pendingStoreAiImg = s.img && s.img.startsWith("data:") ? s.img : null;
       updateImgPreview("csImgPreviewBox", "csClearImg", pendingStoreImg);
+      setAiStatusBox("csAiStatus", "loading", "");
       document.getElementById("csSubmitBtn").textContent = "儲存修改";
       openModal("addItemModal");
     }
@@ -2998,50 +3534,112 @@
       document.getElementById("btnAddModeStore").addEventListener("click", () => setAddModalMode("store"));
       document.getElementById("cpPrice").addEventListener("input", updateCpPriceHint);
 
+      // AI Key settings UI
+      refreshAiKeyUi();
+      document.getElementById("btnToggleAiConfig").addEventListener("click", () => {
+        const panel = document.getElementById("aiKeyConfigPanel");
+        panel.classList.toggle("hidden");
+        if (!panel.classList.contains("hidden")) {
+          const inp = document.getElementById("aiApiKeyInput");
+          inp.value = getGeminiApiKey();
+          inp.focus();
+        }
+      });
+      document.getElementById("btnToggleAiKeyVis").addEventListener("click", () => {
+        const inp = document.getElementById("aiApiKeyInput");
+        const btn = document.getElementById("btnToggleAiKeyVis");
+        const showing = inp.type === "text";
+        inp.type = showing ? "password" : "text";
+        btn.textContent = showing ? "顯示" : "隱藏";
+      });
+      document.getElementById("btnSaveAiKey").addEventListener("click", () => {
+        const val = document.getElementById("aiApiKeyInput").value.trim();
+        if (!val) {
+          showToast("請先貼上 Gemini API Key");
+          return;
+        }
+        setGeminiApiKey(val);
+        document.getElementById("aiKeyConfigPanel").classList.add("hidden");
+        showToast("✨ 已儲存 AI Key！現在上傳相片就會自動查資料");
+        // If user already uploaded an image while setting up key, trigger lookup right away!
+        const isStoreVisible = !document.getElementById("customStoreForm").classList.contains("hidden");
+        if (!isStoreVisible && (pendingProductAiImg || document.getElementById("cpImgUrl").value.trim())) {
+          runAiProductLookup();
+        } else if (isStoreVisible && (pendingStoreAiImg || document.getElementById("csImgUrl").value.trim())) {
+          runAiStoreLookup();
+        }
+      });
+      document.getElementById("btnClearAiKey").addEventListener("click", () => {
+        setGeminiApiKey("");
+        showToast("已從本機瀏覽器移除 AI Key");
+      });
+      document.getElementById("aiAutoRunToggle").addEventListener("change", (e) => {
+        setAiAutoRun(e.target.checked);
+      });
+      document.getElementById("btnAiLookupProduct").addEventListener("click", runAiProductLookup);
+      document.getElementById("btnAiLookupStore").addEventListener("click", runAiStoreLookup);
+
+      // Clipboard paste image support when Add modal is open
+      document.addEventListener("paste", (e) => {
+        const modal = document.getElementById("addItemModal");
+        if (!modal || modal.classList.contains("hidden")) return;
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type && item.type.startsWith("image/")) {
+            const file = item.getAsFile();
+            if (!file) continue;
+            e.preventDefault();
+            const isStoreVisible = !document.getElementById("customStoreForm").classList.contains("hidden");
+            if (isStoreVisible) {
+              handleUploadedStoreImageFile(file);
+            } else {
+              handleUploadedProductImageFile(file);
+            }
+            showToast("📷 已貼上截圖！");
+            break;
+          }
+        }
+      });
+
       document.getElementById("cpImgFile").addEventListener("change", async (e) => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
-        try {
-          pendingProductImg = await compressImageFile(f, 360);
-          document.getElementById("cpImgUrl").value = "";
-          updateImgPreview("cpImgPreviewBox", "cpClearImg", pendingProductImg);
-        } catch (err) {
-          showToast("相片讀取失敗，請換一張試下");
-        }
+        await handleUploadedProductImageFile(f);
       });
       document.getElementById("cpImgUrl").addEventListener("input", (e) => {
         const u = e.target.value.trim();
         pendingProductImg = u || null;
+        pendingProductAiImg = null;
         updateImgPreview("cpImgPreviewBox", "cpClearImg", pendingProductImg);
       });
       document.getElementById("cpClearImg").addEventListener("click", () => {
         pendingProductImg = null;
+        pendingProductAiImg = null;
         document.getElementById("cpImgFile").value = "";
         document.getElementById("cpImgUrl").value = "";
         updateImgPreview("cpImgPreviewBox", "cpClearImg", null);
+        setAiStatusBox("cpAiStatus", "loading", "");
       });
 
       document.getElementById("csImgFile").addEventListener("change", async (e) => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
-        try {
-          pendingStoreImg = await compressImageFile(f, 480);
-          document.getElementById("csImgUrl").value = "";
-          updateImgPreview("csImgPreviewBox", "csClearImg", pendingStoreImg);
-        } catch (err) {
-          showToast("相片讀取失敗，請換一張試下");
-        }
+        await handleUploadedStoreImageFile(f);
       });
       document.getElementById("csImgUrl").addEventListener("input", (e) => {
         const u = e.target.value.trim();
         pendingStoreImg = u || null;
+        pendingStoreAiImg = null;
         updateImgPreview("csImgPreviewBox", "csClearImg", pendingStoreImg);
       });
       document.getElementById("csClearImg").addEventListener("click", () => {
         pendingStoreImg = null;
+        pendingStoreAiImg = null;
         document.getElementById("csImgFile").value = "";
         document.getElementById("csImgUrl").value = "";
         updateImgPreview("csImgPreviewBox", "csClearImg", null);
+        setAiStatusBox("csAiStatus", "loading", "");
       });
 
       // Custom Product submit
@@ -3053,11 +3651,15 @@
         const zh = document.getElementById("cpZh").value.trim();
         if (!zh) return;
         const ko = document.getElementById("cpKo").value.trim() || zh;
+        const en = document.getElementById("cpEn").value.trim();
         const rawPrice = parseFloat(document.getElementById("cpPrice").value);
         const priceKrw = Number.isFinite(rawPrice) && rawPrice > 0 ? Math.round(rawPrice) : 0;
         const spec = document.getElementById("cpSpec").value.trim() || "自訂項目";
         const effect = document.getElementById("cpEffect").value.trim() || "自行新增的必買商品";
+        const skin = document.getElementById("cpSkin").value.trim();
         const review = document.getElementById("cpNote").value.trim();
+        const rawUrl = document.getElementById("cpUrl").value.trim();
+        const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : null;
         const img = pendingProductImg || null;
 
         const itemObj = {
@@ -3069,16 +3671,16 @@
           imgFit: img ? "cover" : undefined,
           ko,
           zh,
-          en: "",
+          en,
           priceKrw,
           priceDisplayKrw: priceKrw > 0 ? undefined : "到店確認",
           origKrw: null,
-          priceNote: priceKrw > 0 ? `自訂參考價：${formatKrw(priceKrw)}` : "未填價錢，到店再確認",
+          priceNote: priceKrw > 0 ? `參考價：${formatKrw(priceKrw)}` : "未填價錢，到店再確認",
           spec,
           effect,
-          skin: "",
+          skin,
           review,
-          url: null,
+          url,
           isMedicine: store === "pharmacy",
           isCustom: true
         };
