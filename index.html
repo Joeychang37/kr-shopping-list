@@ -6136,6 +6136,7 @@
     let pendingStoreAiImg = null;
     let aiLookupBusy = false;
     let cachedOpenRouterFreeVisionModels = null;
+    let cachedOpenRouterFreeTextModels = null;
 
     function getGeminiApiKey() {
       try {
@@ -6506,10 +6507,259 @@ ${storeLookupJsonSpec()}`;
       throw lastErr || new Error("AI 上網查店舖失敗，請稍後再試");
     }
 
+    async function fetchJsonWithTimeout(url, timeoutMs) {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 8000) : null;
+      try {
+        const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+        if (!res.ok) return null;
+        return await res.json().catch(() => null);
+      } catch (e) {
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    function unwrapGoogleRedirectUrl(rawUrl) {
+      let cur = String(rawUrl || "").trim();
+      for (let i = 0; i < 3; i++) {
+        try {
+          const u = new URL(cur);
+          if (/consent\.google\./i.test(u.hostname)) {
+            const cont = u.searchParams.get("continue");
+            if (cont) {
+              cur = cont;
+              continue;
+            }
+          }
+          if (/google\./i.test(u.hostname) && u.pathname === "/url") {
+            const target = u.searchParams.get("q") || u.searchParams.get("url");
+            if (target) {
+              cur = target;
+              continue;
+            }
+          }
+        } catch (e) {
+          break;
+        }
+        break;
+      }
+      return cur;
+    }
+
+    function parseGoogleMapsUrlInfo(rawUrl) {
+      const url = unwrapGoogleRedirectUrl(rawUrl);
+      let placeName = "";
+      let lat = null;
+      let lng = null;
+      try {
+        const mPlace = url.match(/\/maps\/(?:place|search)\/([^/?#]+)/i);
+        if (mPlace && mPlace[1]) {
+          const decoded = decodeURIComponent(mPlace[1].replace(/\+/g, " ")).trim();
+          if (decoded && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(decoded)) {
+            placeName = decoded;
+          }
+        }
+        if (!placeName) {
+          const u = new URL(url);
+          const q = (u.searchParams.get("q") || u.searchParams.get("query") || "").trim();
+          if (q && !/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(q)) {
+            placeName = q;
+          }
+        }
+        const mAt = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+        const mBang = url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+        const mCoord = mBang || mAt;
+        if (mCoord) {
+          lat = parseFloat(mCoord[1]);
+          lng = parseFloat(mCoord[2]);
+        }
+      } catch (e) {}
+      return { url, placeName, lat, lng };
+    }
+
+    function isGenericMapsTitle(t) {
+      const s = String(t || "").trim();
+      if (!s) return true;
+      return /^(google\s*maps?|google\s*地圖|maps|sign in|before you continue|just a moment|404|not found|naver\s*map)$/i.test(s);
+    }
+
+    function isValidStorePhotoUrl(u) {
+      const s = String(u || "").trim();
+      if (!/^https?:\/\//i.test(s)) return false;
+      if (/gstatic\.com\/images\/branding|maps_icon|googlelogo|favicon|\.ico(\?|$)|maps\.googleapis\.com\/maps\/api\/staticmap/i.test(s)) {
+        return false;
+      }
+      return true;
+    }
+
+    function inferDistrictFromText(text) {
+      const hay = String(text || "").toLowerCase();
+      if (/明洞|명동|myeongdong|myeong-dong|chungmuro|충무로|을지로|euljiro/.test(hay)) return "myeongdong";
+      if (/聖水|성수|seongsu|seongdong-gu|성동구|연무장|yeonmujang|서울숲|seoul forest/.test(hay)) return "seongsu";
+      if (/弘大|홍대|hongdae|hongik|어울마당|eoulmadang|延南|연남|yeonnam|合井|합정|hapjeong|서교동|seogyo|동교동|donggyo|상수|sangsu|망원|mangwon|마포구|mapo-gu/.test(hay)) return "hongdae";
+      if (/黎泰院|梨泰院|이태원|itaewon|漢南|한남|hannam|경리단|녹사평|용산구|yongsan-gu/.test(hay)) return "itaewon";
+      return "";
+    }
+
+    const DISTRICT_AREA_LABELS = {
+      myeongdong: "明洞",
+      seongsu: "聖水洞",
+      hongdae: "弘大",
+      itaewon: "黎泰院",
+      otherStores: "首爾"
+    };
+
+    async function lookupKoreanAddressViaNominatim(enAddress, lat, lng) {
+      try {
+        let item = null;
+        if (enAddress) {
+          const cleaned = enAddress.replace(/\bSouth Korea\b/i, "South Korea").trim();
+          const list = await fetchJsonWithTimeout(
+            "https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&accept-language=ko&q=" + encodeURIComponent(cleaned),
+            7000
+          );
+          if (Array.isArray(list) && list[0]) item = list[0];
+        }
+        if (!item && Number.isFinite(lat) && Number.isFinite(lng)) {
+          const rev = await fetchJsonWithTimeout(
+            `https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&accept-language=ko&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`,
+            7000
+          );
+          if (rev && rev.address) item = rev;
+        }
+        if (!item || !item.address) return null;
+        const a = item.address;
+        const city = a.city || a.province || a.state || "";
+        const district = a.borough || a.city_district || a.county || "";
+        const road = a.road || a.pedestrian || a.neighbourhood || a.suburb || "";
+        const num = a.house_number || "";
+        const koAddress = [city, district, road, num].filter(Boolean).join(" ").trim();
+        const extraHay = [item.display_name || "", koAddress].join(" ");
+        return {
+          koAddress: /[가-힣]/.test(koAddress) ? koAddress : "",
+          displayName: item.display_name || "",
+          districtHint: inferDistrictFromText(extraHay)
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function resolveGoogleMapsInput(sourceText) {
+      const raw = String(sourceText || "").trim();
+      const urlMatches = raw.match(/https?:\/\/[^\s<>"']+/gi) || [];
+      const mapsUrl = urlMatches.find(u => /maps\.app\.goo\.gl|goo\.gl\/maps|google\.[^/]+\/maps|maps\.google\.|naver\.me|map\.naver\./i.test(u)) || urlMatches[0] || "";
+      const nonUrlText = raw.replace(/https?:\/\/[^\s<>"']+/gi, "").replace(/\s+/g, " ").trim();
+      const isShortMapsUrl = /maps\.app\.goo\.gl|goo\.gl\/maps|naver\.me/i.test(mapsUrl);
+      const onlyShortUrl = isShortMapsUrl && nonUrlText.length < 2;
+
+      const result = {
+        raw,
+        mapsUrl,
+        resolvedUrl: mapsUrl,
+        nonUrlText,
+        isShortMapsUrl,
+        onlyShortUrl,
+        locName: "",
+        enName: "",
+        enAddress: "",
+        koAddress: "",
+        description: "",
+        rating: "",
+        storeTypeEn: "",
+        photoUrl: "",
+        lat: null,
+        lng: null,
+        inferredCategory: "",
+        hasRealPlace: false
+      };
+
+      if (mapsUrl) {
+        const directInfo = parseGoogleMapsUrlInfo(mapsUrl);
+        if (directInfo.placeName) result.locName = directInfo.placeName;
+        if (Number.isFinite(directInfo.lat)) result.lat = directInfo.lat;
+        if (Number.isFinite(directInfo.lng)) result.lng = directInfo.lng;
+
+        const encoded = encodeURIComponent(mapsUrl);
+        const [microRes, unshortRes] = await Promise.all([
+          fetchJsonWithTimeout(`https://api.microlink.io/?url=${encoded}`, 9000),
+          isShortMapsUrl ? fetchJsonWithTimeout(`https://unshorten.me/json/${encoded}`, 8000) : Promise.resolve(null)
+        ]);
+
+        if (unshortRes && unshortRes.success && unshortRes.resolved_url) {
+          const parsed = parseGoogleMapsUrlInfo(unshortRes.resolved_url);
+          if (parsed.url) result.resolvedUrl = parsed.url;
+          if (parsed.placeName) result.locName = parsed.placeName;
+          if (Number.isFinite(parsed.lat)) result.lat = parsed.lat;
+          if (Number.isFinite(parsed.lng)) result.lng = parsed.lng;
+        }
+
+        const mdata = microRes && microRes.status === "success" && microRes.data ? microRes.data : null;
+        if (mdata) {
+          const title = String(mdata.title || "").trim();
+          if (title && !isGenericMapsTitle(title)) {
+            const parts = title.split(/\s*·\s*/).map(s => s.trim()).filter(Boolean);
+            if (parts[0] && !isGenericMapsTitle(parts[0])) {
+              result.enName = parts[0];
+            }
+            if (parts.length > 1) {
+              result.enAddress = parts.slice(1).join(", ");
+            }
+          }
+          const desc = String(mdata.description || "").trim();
+          if (desc) {
+            result.description = desc;
+            const dParts = desc.split(/\s*·\s*/).map(s => s.trim()).filter(Boolean);
+            const starPart = dParts.find(p => /[★☆]/.test(p));
+            if (starPart) result.rating = starPart;
+            const typePart = dParts.find(p => !/[★☆]/.test(p));
+            if (typePart) result.storeTypeEn = typePart;
+          }
+          const imgUrl = mdata.image && mdata.image.url ? String(mdata.image.url).trim() : "";
+          if (isValidStorePhotoUrl(imgUrl)) {
+            result.photoUrl = imgUrl;
+          }
+        }
+
+        // 3rd backup via Puter CORS-free fetch if logged in and still unresolved
+        if (!result.locName && !result.enName && !result.enAddress && window.puter && window.puter.net && typeof window.puter.net.fetch === "function") {
+          try {
+            const pr = await window.puter.net.fetch(mapsUrl);
+            if (pr && pr.url) {
+              const parsed = parseGoogleMapsUrlInfo(pr.url);
+              if (parsed.url) result.resolvedUrl = parsed.url;
+              if (parsed.placeName) result.locName = parsed.placeName;
+              if (Number.isFinite(parsed.lat)) result.lat = parsed.lat;
+              if (Number.isFinite(parsed.lng)) result.lng = parsed.lng;
+            }
+          } catch (e) {}
+        }
+      }
+
+      // Enrich with verified Korean road address via OpenStreetMap Nominatim
+      if (result.enAddress || (Number.isFinite(result.lat) && Number.isFinite(result.lng))) {
+        const nom = await lookupKoreanAddressViaNominatim(result.enAddress, result.lat, result.lng);
+        if (nom) {
+          if (nom.koAddress) result.koAddress = nom.koAddress;
+          if (nom.districtHint) result.inferredCategory = nom.districtHint;
+        }
+      }
+
+      if (!result.inferredCategory) {
+        result.inferredCategory = inferDistrictFromText([result.locName, result.enName, result.enAddress, result.koAddress, result.nonUrlText].join(" "));
+      }
+
+      result.hasRealPlace = !!(result.locName || result.enName || result.enAddress || result.koAddress);
+      return result;
+    }
+
     async function callOpenAiCompatibleText(endpoint, apiKey, models, promptText, extraHeaders, useWebPlugin) {
       let lastErr = null;
+      let webPluginBlocked = false;
       for (const model of models) {
-        const attempts = useWebPlugin ? [true, false] : [false];
+        const attempts = (useWebPlugin && !webPluginBlocked) ? [true, false] : [false];
         for (const withWeb of attempts) {
           try {
             const body = {
@@ -6530,7 +6780,15 @@ ${storeLookupJsonSpec()}`;
             if (!res.ok || (json && json.error)) {
               const msg = (json && json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
               if (res.status === 401) throw new Error("API Key 無效或已過期，請檢查有無複製完整");
-              if (withWeb) continue;
+              if (/data policy|free model publication|privacy/i.test(msg)) {
+                throw new Error("OpenRouter 免費模型需要開通一次權限：請去 openrouter.ai/settings/privacy 打開「Enable free endpoints」開關，再試多次就得！");
+              }
+              if (withWeb) {
+                if (res.status === 402 || res.status === 403 || res.status === 400 || /credit|balance|payment|plugin|web/i.test(msg)) {
+                  webPluginBlocked = true;
+                }
+                continue;
+              }
               const err = new Error(msg);
               err.status = res.status;
               throw err;
@@ -6543,7 +6801,7 @@ ${storeLookupJsonSpec()}`;
             return { data: extractJsonObject(text), model, usedSearch: withWeb };
           } catch (err) {
             lastErr = err;
-            if (/API Key 無效/.test(err.message || "")) throw err;
+            if (/API Key 無效|openrouter\.ai\/settings\/privacy/.test(err.message || "")) throw err;
             if (!withWeb) break;
           }
         }
@@ -6551,26 +6809,79 @@ ${storeLookupJsonSpec()}`;
       throw lastErr || new Error("AI 暫時無法回應，請稍後再試");
     }
 
-    function buildStoreWebPrompt(sourceText) {
-      return `你是一位精通首爾聖水洞、弘大、明洞、黎泰院／漢南洞、貓用品店及韓國人氣店舖嘅旅遊購物專家。
-用戶貼咗 Google 地圖連結、Google 分享文字或地址。請上網搜尋呢間店嘅真實資料，包括店名、韓文名、地址、營業時間、電話，以及呢間店實際賣咩、招牌或人氣必買。
-唔好憑空捏造。搵唔到嘅欄位留空字串；buyItems 搵唔到就回傳空陣列。短連結解唔開時，用文字入面嘅店名同地址再搜。
+    function buildStoreWebPrompt(sourceText, resolved) {
+      const factLines = [];
+      if (resolved && resolved.hasRealPlace) {
+        if (resolved.locName) factLines.push(`- Google 地圖店名（中文／原名）：${resolved.locName}`);
+        if (resolved.enName && resolved.enName !== resolved.locName) factLines.push(`- Google 地圖英文店名：${resolved.enName}`);
+        if (resolved.koAddress) factLines.push(`- 已核實韓文道路地址：${resolved.koAddress}`);
+        if (resolved.enAddress) factLines.push(`- Google 地圖英文地址：${resolved.enAddress}`);
+        if (resolved.storeTypeEn) factLines.push(`- Google 地圖店舖分類：${resolved.storeTypeEn}`);
+        if (resolved.rating) factLines.push(`- Google 地圖評分標記：${resolved.rating}`);
+        if (resolved.inferredCategory && DISTRICT_AREA_LABELS[resolved.inferredCategory]) {
+          factLines.push(`- 已定位所屬商圈：${DISTRICT_AREA_LABELS[resolved.inferredCategory]}（category=${resolved.inferredCategory}）`);
+        }
+      }
+      const groundedBlock = factLines.length
+        ? `\n【系統已從 Google 地圖真實展開並核實的資料（必須嚴格以此店舖為準，嚴禁改成其他店舖或捏造地址）】：\n${factLines.join("\n")}\n`
+        : "";
 
+      return `你是一位精通首爾聖水洞、弘大、明洞、黎泰院／漢南洞、貓用品店及韓國人氣店舖嘅旅遊購物專家。
+用戶提供咗 Google 地圖連結、分享文字或地址。請以已核實嘅真實店舖資料為基礎，整理呢間店嘅完整資料：繁體中文／英文店名、準確韓文店名（給的士司機及 Naver Map 搜尋用）、完整韓文道路地址、營業時間、電話、店舖簡介，以及呢間店實際賣咩／招牌或人氣必買。
+重要規則：
+1. 絕對唔可以捏造或替換成另一間店！如果上面有「已核實韓文道路地址」，address 必須以該地址為準（唔好亂改街號或區名）。
+2. 營業時間（hours）同電話（phone）如果唔確定就留空字串 ""，唔好亂作。
+3. buyItems 請寫呢間店實際有得買嘅商品種類、招牌貨或餐廳招牌菜（繁體中文）；唔確定準確韓元價錢就只寫品名、唔好亂寫假價錢。
+${groundedBlock}
 請只回傳一個純 JSON 物件（不要任何 markdown 說明或額外文字），欄位如下：
 ${storeLookupJsonSpec()}
 
-用戶貼上嘅內容：
+用戶貼上嘅原始內容：
 ${sourceText}`;
     }
 
-    async function callStoreWebLookup(sourceText) {
-      const promptText = buildStoreWebPrompt(sourceText);
+    async function getOpenRouterFreeTextModels() {
+      if (Array.isArray(cachedOpenRouterFreeTextModels) && cachedOpenRouterFreeTextModels.length) {
+        return cachedOpenRouterFreeTextModels;
+      }
+      const fallback = ["openrouter/free"];
+      try {
+        const res = await fetch("https://openrouter.ai/api/v1/models");
+        if (!res.ok) return fallback;
+        const json = await res.json();
+        const list = (json && json.data) || [];
+        const freeText = list.filter(m => {
+          const p = m.pricing || {};
+          return (String(p.prompt) === "0" && String(p.completion) === "0") || /:free$/i.test(m.id || "");
+        });
+        freeText.sort((a, b) => {
+          const score = (id) => {
+            if (/qwen.*3|qwen.*2\.5.*72|qwen/i.test(id)) return 10;
+            if (/deepseek/i.test(id)) return 9;
+            if (/gemini|gemma-3/i.test(id)) return 8;
+            if (/llama-3\.3|llama-4/i.test(id)) return 7;
+            if (/mistral/i.test(id)) return 6;
+            return 1;
+          };
+          return score(b.id) - score(a.id);
+        });
+        const ids = freeText.slice(0, 6).map(m => m.id);
+        ids.push("openrouter/free");
+        cachedOpenRouterFreeTextModels = ids;
+        return ids;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    async function callStoreWebLookup(sourceText, resolved) {
+      const promptText = buildStoreWebPrompt(sourceText, resolved);
       const apiKey = getGeminiApiKey();
       const provider = detectAiProvider(apiKey);
       if (provider.id === "puter") return await callPuterTextSearch(promptText);
       if (provider.id === "gemini") return await callGeminiTextSearch(apiKey, promptText);
       if (provider.id === "openrouter") {
-        const models = await getOpenRouterFreeVisionModels();
+        const models = await getOpenRouterFreeTextModels();
         return await callOpenAiCompatibleText(
           "https://openrouter.ai/api/v1/chat/completions",
           apiKey,
@@ -6593,7 +6904,67 @@ ${sourceText}`;
       );
     }
 
-    function applyStoreAiData(data) {
+    function mergeResolvedAndAiStoreData(resolved, aiData) {
+      const merged = Object.assign({}, aiData || {});
+      if (!resolved || !resolved.hasRealPlace) return merged;
+
+      const aiZh = String(merged.zh || "").trim();
+      const locName = String(resolved.locName || "").trim();
+      const enName = String(resolved.enName || "").trim();
+      // Keep the verified Google Maps store name if AI left it blank or hallucinated an unrelated name
+      if (!aiZh) {
+        merged.zh = locName || enName;
+      } else if (locName) {
+        const norm = (s) => s.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff가-힣]/g, "");
+        const nLoc = norm(locName);
+        const nEn = norm(enName);
+        const nAi = norm(aiZh);
+        const shareToken = (a, b) => {
+          if (!a || !b) return false;
+          if (a.includes(b.slice(0, 4)) || b.includes(a.slice(0, 4))) return true;
+          const words = (locName + " " + enName).toLowerCase().split(/[\s·\-_/]+/).filter(w => w.length >= 3);
+          return words.some(w => aiZh.toLowerCase().includes(w));
+        };
+        if (!shareToken(nAi, nLoc) && !shareToken(nAi, nEn)) {
+          merged.zh = locName;
+        }
+      }
+
+      // Always prefer verified Korean road address from OSM/Google Maps
+      const aiAddr = String(merged.address || "").trim();
+      if (resolved.koAddress) {
+        if (!aiAddr || !/[가-힣]/.test(aiAddr)) {
+          merged.address = resolved.koAddress;
+        } else {
+          // Verify street number consistency if resolved.koAddress has a building number
+          const numMatch = resolved.koAddress.match(/\b(\d+(?:-\d+)?)\s*$/);
+          if (numMatch && !aiAddr.includes(numMatch[1])) {
+            merged.address = resolved.koAddress;
+          }
+        }
+      } else if (!aiAddr && resolved.enAddress) {
+        merged.address = resolved.enAddress;
+      }
+
+      // Enforce verified district category unless explicitly a cat store
+      if (resolved.inferredCategory && merged.category !== "cats") {
+        merged.category = resolved.inferredCategory;
+        if (!merged.area || merged.area === "首爾") {
+          merged.area = DISTRICT_AREA_LABELS[resolved.inferredCategory] || merged.area;
+        }
+      }
+      if (!merged.area && resolved.inferredCategory) {
+        merged.area = DISTRICT_AREA_LABELS[resolved.inferredCategory] || "首爾";
+      }
+
+      if (!merged.type && resolved.storeTypeEn) {
+        merged.type = `${resolved.storeTypeEn}${resolved.rating ? "（Google " + resolved.rating + "）" : ""}`;
+      }
+
+      return merged;
+    }
+
+    function applyStoreAiData(data, resolved) {
       if (!data || typeof data !== "object") return;
       if (data.category && STORE_TAB_KEYS.includes(data.category)) {
         setFieldValueWithFlash("csCategory", data.category);
@@ -6608,6 +6979,11 @@ ${sourceText}`;
       if (Array.isArray(data.buyItems) && data.buyItems.length) {
         const lines = data.buyItems.map(x => String(x || "").trim()).filter(Boolean);
         if (lines.length) setFieldValueWithFlash("csBuyItems", lines.join("\n"));
+      }
+      if (resolved && resolved.photoUrl && !pendingStoreImg && !document.getElementById("csImgUrl").value.trim()) {
+        pendingStoreImg = resolved.photoUrl;
+        setFieldValueWithFlash("csImgUrl", resolved.photoUrl);
+        updateImgPreview("csImgPreviewBox", "csClearImg", pendingStoreImg);
       }
     }
 
@@ -6981,28 +7357,91 @@ ${sourceText}`;
       const text = document.getElementById("csGoogleAiBtnText");
       btn.disabled = true;
       icon.textContent = "⏳";
-      text.textContent = "上網查緊…";
+      text.textContent = "展開連結中…";
       setAiStatusBox(
         "csAiStatus",
         "loading",
-        provider.id === "puter"
-          ? "🔍 正在用<strong>內置免費 AI</strong>上網查呢間店嘅資料同可以買咩…（首次使用如彈出 Puter 免費登入框，點一下完成即可）"
-          : `🔍 正在用 <strong>${escapeHtml(provider.label)}</strong> 上網查店舖資料同可以買咩…`
+        /https?:\/\//i.test(source)
+          ? "🔗 正在展開 Google 地圖短連結並讀取真實店名、韓文地址同相片…"
+          : `🔍 正在用 <strong>${escapeHtml(provider.label)}</strong> 查店舖資料同可以買咩…`
       );
 
+      let resolved = null;
       try {
-        const { data, model, usedSearch } = await callStoreWebLookup(source);
-        applyStoreAiData(data);
-        const hasName = !!(data && (data.zh || data.ko));
-        if (!hasName) {
-          setAiStatusBox("csAiStatus", "warn", "搵唔到明確店舖。試下連店名同地址一齊貼，唔好只貼一條短連結。");
+        resolved = await resolveGoogleMapsInput(source);
+
+        // Guard: if user ONLY pasted a short URL and expansion failed, do NOT let AI hallucinate
+        if (resolved.onlyShortUrl && !resolved.hasRealPlace) {
+          setAiStatusBox(
+            "csAiStatus",
+            "warn",
+            "⚠️ 暫時無法展開呢條短連結（可能短連結解析服務暫時限流或網絡受阻）。請點開條連結複製長網址，或者連店名一齊貼上再試！"
+          );
           return;
         }
-        const buyCount = Array.isArray(data.buyItems) ? data.buyItems.map(x => String(x || "").trim()).filter(Boolean).length : 0;
-        const searchBadge = usedSearch ? "已上網查" : "未能確認已連網，請核對資料";
-        const buyNote = buyCount ? `已填 ${buyCount} 項可以買` : "未搵到明確可以買嘅項目，可以自己補";
-        setAiStatusBox("csAiStatus", "success", `✅ <strong>已填好店舖資料。</strong>${escapeHtml(searchBadge)}，${escapeHtml(buyNote)}。<br><span class="text-[11px] opacity-80">核對後按「加入店舖清單」即可。（${escapeHtml(model)}）</span>`);
-        showToast("✨ 已按 Google 地址填好店舖");
+
+        // Immediately pre-fill verified Google Maps ground-truth data & photo
+        if (resolved.hasRealPlace) {
+          const baseData = mergeResolvedAndAiStoreData(resolved, {});
+          applyStoreAiData(baseData, resolved);
+          const foundLabel = resolved.locName || resolved.enName || resolved.koAddress || resolved.enAddress;
+          text.textContent = "AI 補齊中…";
+          setAiStatusBox(
+            "csAiStatus",
+            "loading",
+            `📍 已由 Google 地圖展開真實店舖：<strong>${escapeHtml(foundLabel)}</strong>，正用 <strong>${escapeHtml(provider.label)}</strong> 補齊韓文店名、簡介同必買推薦…`
+          );
+        } else {
+          text.textContent = "上網查緊…";
+          setAiStatusBox(
+            "csAiStatus",
+            "loading",
+            provider.id === "puter"
+              ? "🔍 正在用<strong>內置免費 AI</strong>上網查呢間店嘅資料同可以買咩…（首次使用如彈出 Puter 免費登入框，點一下完成即可）"
+              : `🔍 正在用 <strong>${escapeHtml(provider.label)}</strong> 上網查店舖資料同可以買咩…`
+          );
+        }
+
+        let aiRes = null;
+        let aiErr = null;
+        try {
+          aiRes = await callStoreWebLookup(source, resolved);
+        } catch (err) {
+          aiErr = err;
+        }
+
+        if (!aiRes) {
+          if (resolved.hasRealPlace) {
+            setAiStatusBox(
+              "csAiStatus",
+              "success",
+              `✅ <strong>已從 Google 地圖短連結填好真實店名、地址${resolved.photoUrl ? "同相片" : ""}！</strong><br><span class="text-[11px] opacity-80">AI 補齊必買推介暫時繁忙（${escapeHtml((aiErr && aiErr.message) || "稍後可再試")}），你可以直接按「加入店舖清單」或手動補充。</span>`
+            );
+            showToast("✅ 已從 Google 地圖填好店舖基本資料");
+            return;
+          }
+          throw aiErr || new Error("上網查店舖失敗，請稍後再試");
+        }
+
+        const mergedData = mergeResolvedAndAiStoreData(resolved, aiRes.data);
+        applyStoreAiData(mergedData, resolved);
+
+        const hasName = !!(mergedData && (mergedData.zh || mergedData.ko));
+        if (!hasName) {
+          setAiStatusBox("csAiStatus", "warn", "搵唔到明確店舖。試下連店名同地址一齊貼，或者上傳地圖截圖用 AI 識圖。");
+          return;
+        }
+        const buyCount = Array.isArray(mergedData.buyItems) ? mergedData.buyItems.map(x => String(x || "").trim()).filter(Boolean).length : 0;
+        const verifyBadge = resolved.hasRealPlace
+          ? "已由 Google 地圖實時展開核實"
+          : (aiRes.usedSearch ? "已上網查" : "已整理資料（請核對地址）");
+        const buyNote = buyCount ? `已填 ${buyCount} 項可以買` : "未搵到明確必買項目，可以自己補";
+        setAiStatusBox(
+          "csAiStatus",
+          "success",
+          `✅ <strong>已填好店舖資料！</strong>${escapeHtml(verifyBadge)}，${escapeHtml(buyNote)}。<br><span class="text-[11px] opacity-80">核對後按「加入店舖清單」即可。（${escapeHtml(aiRes.model)}）</span>`
+        );
+        showToast("✨ 已從 Google 地圖填好店舖資料！");
       } catch (err) {
         setAiStatusBox("csAiStatus", "error", `⚠️ 上網查店舖失敗：${escapeHtml(err.message || "未知錯誤")}`);
       } finally {
