@@ -3678,7 +3678,8 @@
       districts: { label: "商圈", color: "bg-gradient-to-r from-sky-500 to-blue-500 text-white shadow-sky-500/20", idle: "bg-sky-50/90 text-sky-800 border-sky-200/80 hover:bg-sky-100/80" },
       popup: { label: "IG 快閃", color: "bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white shadow-fuchsia-500/20", idle: "bg-fuchsia-50/85 text-fuchsia-800 border-fuchsia-200/80 hover:bg-fuchsia-100/80" },
       cats: { label: "首爾貓用品店", color: "bg-gradient-to-r from-amber-500 to-yellow-500 text-white shadow-amber-500/20", idle: "bg-amber-50/90 text-amber-800 border-amber-200/80 hover:bg-amber-100/80" },
-      brandCompare: { label: "📊 品牌對比", color: "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-emerald-500/20", idle: "bg-emerald-50/90 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/80" }
+      brandCompare: { label: "📊 品牌對比", color: "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-emerald-500/20", idle: "bg-emerald-50/90 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/80" },
+      entryGuide: { label: "🛂 入境指南", badgeText: "澳·台", color: "bg-gradient-to-r from-indigo-500 to-sky-500 text-white shadow-indigo-500/20", idle: "bg-indigo-50/90 text-indigo-800 border-indigo-200/80 hover:bg-indigo-100/80" }
     };
     const SHOP_SUB_META = {
       oliveyoung: { label: "Olive Young", color: "bg-gradient-to-r from-lime-600 to-emerald-600 text-white shadow-lime-500/20", idle: "bg-lime-50/90 text-lime-800 border-lime-200/80 hover:bg-lime-100/80" },
@@ -3720,6 +3721,9 @@
       deletedStores: {},
       storeBuyList: {},
       changeLog: [],
+      entryPassport: "compare",
+      entryChecks: {},
+      entryMemo: { hotelAddr: "", hotelPhone: "", flightNo: "", fullName: "" },
       activeBrandId: "mediheal-masks",
       brandConcernFilter: "全部",
       brandSkinFilter: "全部",
@@ -3834,6 +3838,8 @@
           if (parsed.deletedStores && typeof parsed.deletedStores === "object") state.deletedStores = parsed.deletedStores;
           if (parsed.storeBuyList && typeof parsed.storeBuyList === "object") state.storeBuyList = parsed.storeBuyList;
           if (Array.isArray(parsed.changeLog)) state.changeLog = parsed.changeLog;
+          if (parsed.entryChecks && typeof parsed.entryChecks === "object") state.entryChecks = parsed.entryChecks;
+          if (parsed.entryMemo && typeof parsed.entryMemo === "object") state.entryMemo = Object.assign({ hotelAddr: "", hotelPhone: "", flightNo: "", fullName: "" }, parsed.entryMemo);
           if (typeof parsed.updatedAt === "number") state.updatedAt = parsed.updatedAt;
         }
       } catch (e) {
@@ -3856,7 +3862,9 @@
         customStores: state.customStores,
         deletedStores: state.deletedStores,
         storeBuyList: state.storeBuyList,
-        changeLog: state.changeLog
+        changeLog: state.changeLog,
+        entryChecks: state.entryChecks,
+        entryMemo: state.entryMemo
       };
     }
 
@@ -4169,7 +4177,9 @@
         storeBuyList,
         changeLog: mergeById(primary.changeLog, secondary.changeLog, null)
           .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))
-          .slice(0, 200)
+          .slice(0, 200),
+        entryChecks: Object.assign({}, secondary.entryChecks || {}, primary.entryChecks || {}),
+        entryMemo: Object.assign({ hotelAddr: "", hotelPhone: "", flightNo: "", fullName: "" }, secondary.entryMemo || {}, primary.entryMemo || {})
       };
     }
 
@@ -4187,6 +4197,8 @@
       if (data.deletedStores && typeof data.deletedStores === "object") state.deletedStores = data.deletedStores;
       if (data.storeBuyList && typeof data.storeBuyList === "object") state.storeBuyList = data.storeBuyList;
       if (Array.isArray(data.changeLog)) state.changeLog = data.changeLog;
+      if (data.entryChecks && typeof data.entryChecks === "object") state.entryChecks = data.entryChecks;
+      if (data.entryMemo && typeof data.entryMemo === "object") state.entryMemo = Object.assign({ hotelAddr: "", hotelPhone: "", flightNo: "", fullName: "" }, data.entryMemo);
       if (typeof data.updatedAt === "number") state.updatedAt = data.updatedAt;
       const rateEl = document.getElementById("rateInput");
       if (rateEl) rateEl.value = (1 / state.rate).toFixed(2);
@@ -4609,14 +4621,14 @@
       const nav = document.getElementById("storeTabs");
       nav.innerHTML = Object.entries(STORE_META).map(([key, info]) => {
         const active = state.activeStore === key;
-        const count = getStoreCount(key);
+        const badge = info.badgeText !== undefined ? info.badgeText : getStoreCount(key);
         const cls = active
           ? `${info.color} shadow-sm font-bold border border-transparent`
           : `${info.idle || "bg-white/90 text-stone-600 border-stone-200/80 hover:bg-white"} border font-semibold`;
         return `
           <button type="button" data-store-tab="${key}" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] transition ${cls}">
             <span>${info.label}</span>
-            <span class="text-[11px] px-1.5 py-0.2 rounded-full tnum ${active ? "bg-white/25 text-white" : "bg-white/80 text-current opacity-80"}">${count}</span>
+            <span class="text-[11px] px-1.5 py-0.2 rounded-full tnum ${active ? "bg-white/25 text-white" : "bg-white/80 text-current opacity-80"}">${badge}</span>
           </button>
         `;
       }).join("");
@@ -5484,6 +5496,460 @@
       `;
     }
 
+    const ENTRY_CHECKLIST_ITEMS = [
+      { id: "ec-passport", title: "檢查護照有效期（建議 6 個月以上）＋ 晶片無破損", sub: "澳門特區護照／台灣護照均享 90 日免簽；辦 SeS 必須係晶片護照" },
+      { id: "ec-hotel", title: "記低首晚酒店「英文／韓文地址、郵遞區號、電話」", sub: "填紙本入境卡或電子入境卡（e-Arrival Card）必填，可存喺右邊小抄離線照抄" },
+      { id: "ec-pen", title: "隨身袋放一枝原子筆（12/14 – 1/6 必備！）", sub: "電子入境卡維護期間須喺飛機上或機場填紙本入境卡，自備筆唔使排隊借" },
+      { id: "ec-keta", title: "確認 K-ETA 狀態（2027/12/31 前免申請）", sub: "澳、台護照均豁免；若曾自願申請且仍在 3 年有效期內，則免填紙本／電子入境卡" },
+      { id: "ec-arrival", title: "準備入境卡（12/14–1/6 填紙本｜平日 72 小時內網上填）", sub: "已辦 SeS 或持有有效 K-ETA 可免填；否則落機前必須填妥" },
+      { id: "ec-qcode", title: "確認是否需要 Q-CODE（澳門經廣東／珠海／深圳轉機必睇！）", sub: "澳／台直飛一般免填；若出發前停留或經廣東省機場轉機，須填 Q-CODE 或紙本健康表" },
+      { id: "ec-smartpass", title: "下載 ICN Smart Pass App 預先刷臉（仁川出境慳時間）", sub: "離境入安檢行專用快速通道，配合 SeS 自動通關出境超快" },
+      { id: "ec-customs", title: "核對行李無肉製品、鮮果及含禁止成分止痛藥（如日本 EVE）", sub: "攜肉類入境罰款極重（最高 ₩1,000 萬）；一般物品免稅額 US$800" }
+    ];
+
+    function renderEntryGuideView() {
+      const grid = document.getElementById("itemsGrid");
+      const filterSection = document.getElementById("filterSection");
+      const emptyState = document.getElementById("emptyState");
+      const resultsMeta = document.getElementById("resultsMeta");
+      const btnResetFilters = document.getElementById("btnResetFilters");
+      const btnRestoreDeleted = document.getElementById("btnRestoreDeleted");
+
+      filterSection.classList.add("hidden");
+      emptyState.classList.add("hidden");
+      btnResetFilters.classList.add("hidden");
+      btnRestoreDeleted.classList.add("hidden");
+
+      const mode = state.entryPassport || "compare";
+      const modeLabel = mode === "macao" ? "澳門特區護照專屬指南" : (mode === "taiwan" ? "台灣護照專屬指南" : "澳門護照 vs 台灣護照 完整入境指南");
+      resultsMeta.innerHTML = `顯示 <strong>${modeLabel}</strong> <span class="ml-1.5 text-xs text-stone-400">· 2026/12 最新核對（K-ETA · 入境卡 · SeS · Q-CODE · 海關）</span>`;
+
+      const checks = state.entryChecks || {};
+      const doneCnt = ENTRY_CHECKLIST_ITEMS.filter(it => !!checks[it.id]).length;
+      const memo = Object.assign({ hotelAddr: "", hotelPhone: "", flightNo: "", fullName: "" }, state.entryMemo || {});
+
+      const tabBtn = (key, label) => {
+        const active = mode === key;
+        return `<button type="button" data-entry-passport="${key}" class="px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-bold transition border ${
+          active
+            ? "bg-gradient-to-r from-indigo-500 to-sky-500 text-white border-transparent shadow-sm shadow-indigo-500/20"
+            : "bg-white/90 text-stone-700 border-stone-200/90 hover:border-indigo-300 hover:bg-indigo-50/60"
+        }">${label}</button>`;
+      };
+
+      const compareRows = [
+        {
+          item: "免簽停留期限",
+          mo: "免簽證最長 90 日（旅遊／探親／短期商務），建議護照剩餘 6 個月以上有效期",
+          tw: "免簽證最長 90 日（旅遊／探親／短期商務），建議護照剩餘 6 個月以上有效期"
+        },
+        {
+          item: "K-ETA 電子旅行許可",
+          mo: "✅ 豁免至 2027/12/31（2026/11/23 官方延長）；可自願付 ₩10,000 申請（3 年有效、免填入境卡）",
+          tw: "✅ 豁免至 2027/12/31（2026/11/23 官方延長）；可自願付 ₩10,000 申請（3 年有效、免填入境卡）"
+        },
+        {
+          item: "入境卡（紙本／電子 e-Arrival）",
+          mo: "⚠️ 需要填寫（持有效 K-ETA 或已辦 SeS 可免）。2026/12/14–2027/1/6 維護期填紙本；平日抵達前 72 小時內上網免費填",
+          tw: "⚠️ 需要填寫（持有效 K-ETA 或已辦 SeS 可免）。2026/12/14–2027/1/6 維護期填紙本；平日抵達前 72 小時內上網免費填"
+        },
+        {
+          item: "SeS 自動通關（Smart Entry Service）",
+          mo: "✅ 符合資格！年滿 17 歲持澳門特區晶片護照，可於仁川機場入境或離境前免費即場登記，有效期跟護照",
+          tw: "✅ 符合資格！年滿 17 歲持台灣晶片護照，可於仁川機場入境或離境前免費即場登記，有效期跟護照"
+        },
+        {
+          item: "Q-CODE 檢疫申報",
+          mo: "澳門直飛／香港轉機一般免填；⚠️ 但若出發前曾停留或經廣東省（珠海／廣州／深圳機場）轉機，因屬重點檢疫區須填 Q-CODE 或紙本健康表",
+          tw: "✅ 台灣直飛一般免填（僅 21 日內曾停留韓國指定重點檢疫地區，或有發燒／呼吸道症狀時須申報）"
+        },
+        {
+          item: "海關申報單",
+          mo: "無超額免稅品（US$800）或管制物品免填寫，直接走綠色無申報通道",
+          tw: "無超額免稅品（US$800）或管制物品免填寫，直接走綠色無申報通道"
+        },
+        {
+          item: "ICN Smart Pass（仁川出境刷臉）",
+          mo: "✅ 適用（年滿 7 歲），出發前用 App 掃護照＋登錄人臉，仁川離境過安檢行專用快速道",
+          tw: "✅ 適用（年滿 7 歲），出發前用 App 掃護照＋登錄人臉，仁川離境過安檢行專用快速道"
+        }
+      ];
+
+      const summaryTableHtml = mode === "compare"
+        ? `
+          <div class="seoul-card rounded-[24px] overflow-hidden">
+            <div class="h-1.5 w-full bg-gradient-to-r from-indigo-400 via-sky-400 to-teal-400"></div>
+            <div class="p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h3 class="text-base sm:text-lg font-extrabold text-zinc-900">📋 澳門特區護照 vs 台灣護照 · 一眼對比速查表</h3>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200/80">兩本護照免簽、K-ETA 同 SeS 資格基本一致，最大分別喺轉機 Q-CODE</span>
+              </div>
+              <div class="overflow-x-auto rounded-2xl border border-stone-200/80">
+                <table class="w-full text-left border-collapse text-xs sm:text-[13px] min-w-[620px]">
+                  <thead>
+                    <tr class="bg-gradient-to-r from-indigo-50 via-sky-50 to-emerald-50 text-zinc-800 border-b border-stone-200">
+                      <th class="py-3 px-3.5 font-extrabold w-40">項目</th>
+                      <th class="py-3 px-3.5 font-extrabold text-emerald-900">🇲🇴 澳門特區護照（Macao SAR）</th>
+                      <th class="py-3 px-3.5 font-extrabold text-sky-900">🇹🇼 台灣護照（Taiwan / ROC）</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-stone-100 bg-white">
+                    ${compareRows.map(r => `
+                      <tr class="hover:bg-stone-50/70 transition">
+                        <td class="py-3 px-3.5 font-bold text-zinc-900 align-top bg-stone-50/50">${r.item}</td>
+                        <td class="py-3 px-3.5 text-stone-700 align-top leading-relaxed">${r.mo}</td>
+                        <td class="py-3 px-3.5 text-stone-700 align-top leading-relaxed">${r.tw}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `
+        : `
+          <div class="seoul-card rounded-[24px] overflow-hidden">
+            <div class="h-1.5 w-full bg-gradient-to-r ${mode === "macao" ? "from-emerald-400 via-teal-400 to-cyan-400" : "from-sky-400 via-blue-400 to-indigo-400"}"></div>
+            <div class="p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h3 class="text-base sm:text-lg font-extrabold text-zinc-900">${mode === "macao" ? "🇲🇴 澳門特區護照（Macao SAR）入境重點總覽" : "🇹🇼 台灣護照（Taiwan）入境重點總覽"}</h3>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${mode === "macao" ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-sky-50 text-sky-800 border border-sky-200"}">90 日免簽 · K-ETA 豁免至 2027/12/31 · 可辦 SeS</span>
+              </div>
+              ${mode === "macao" ? `
+                <div class="rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs sm:text-[13px] text-amber-950 leading-relaxed">
+                  <strong>🇲🇴 澳門旅客特別提醒：</strong>如果由澳門機場（MFM）直飛或經香港機場（HKG）飛韓國，一般<strong>唔需要</strong>填 Q-CODE；但如果你係經<strong>珠海／廣州／深圳機場</strong>出發或出發前去過廣東省，因廣東省屬韓國 2026 Q4 禽流感重點檢疫區，記得提前免費填 <strong>Q-CODE</strong> 或喺機上填紙本健康申報表！國籍欄位請填 <strong>MACAO</strong>。
+                </div>
+              ` : `
+                <div class="rounded-2xl bg-sky-50 border border-sky-200 px-3.5 py-2.5 text-xs sm:text-[13px] text-sky-950 leading-relaxed">
+                  <strong>🇹🇼 台灣旅客特別提醒：</strong>台灣直飛韓國無須填 Q-CODE，國籍欄位請填 <strong>TAIWAN</strong>；另外台灣與韓國互惠自動通關（SeS），只要年滿 17 歲持晶片護照就可以喺仁川機場入境時即場免費辦好，出境台灣與入境韓國都可以用自動通關！
+                </div>
+              `}
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                ${compareRows.map(r => `
+                  <div class="rounded-2xl border border-stone-200/80 bg-[#FAF9F6] p-3.5">
+                    <div class="text-xs font-extrabold text-zinc-900">${r.item}</div>
+                    <p class="text-xs text-stone-600 mt-1 leading-relaxed">${mode === "macao" ? r.mo : r.tw}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+
+      const arrivalFields = [
+        { en: "Family Name / Given Name", zh: "姓氏 / 名字", ex: "與護照英文拼音完全一致（全大楷），例：CHAN / TAI MAN" },
+        { en: "Nationality", zh: "國籍", ex: mode === "macao" ? "MACAO（澳門特區護照）" : (mode === "taiwan" ? "TAIWAN（台灣護照）" : "澳門寫 MACAO ｜ 台灣寫 TAIWAN") },
+        { en: "Date of Birth / Sex", zh: "出生日期 / 性別", ex: "按表格指示填 年/月/日（或 日/月/年），勾選 M（男）或 F（女）" },
+        { en: "Passport Number", zh: "護照號碼", ex: "照護照資料頁右上角號碼填寫（留意英文字母同數字 0/O）" },
+        { en: "Address in Korea & Tel", zh: "韓國住宿地址 ＆ 電話", ex: "填首晚酒店／民宿英文或韓文地址＋5 位數郵遞區號＋電話（例：Myeongdong L7 Hotel, 137 Toegye-ro, Jung-gu, Seoul）" },
+        { en: "Purpose of Visit", zh: "入境目的", ex: "勾選 Tour（觀光／旅遊）" },
+        { en: "Flight No. / Departure City", zh: "航班編號 / 出發城市", ex: "例：NX826（澳門）／ CX410（香港）／ BR160（台北）" },
+        { en: "Occupation & Signature", zh: "職業 ＆ 簽名", ex: "例：Office Worker / Student / Freelancer；紙本卡最後記得簽名（中英皆可）" }
+      ];
+
+      grid.innerHTML = `
+        <div class="col-span-full space-y-5">
+          <!-- Hero & Breaking Notice -->
+          <section class="seoul-card rounded-[26px] overflow-hidden">
+            <div class="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-400"></div>
+            <div class="p-4 sm:p-6 space-y-4">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200/80 text-[11px] font-bold mb-2">
+                    <span>✈️ 2026/12 最新核對</span>
+                    <span>·</span>
+                    <span>澳門特區護照 ＆ 台灣護照適用</span>
+                  </div>
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-900 tracking-tight">韓國入境要填嘅嘢 ＆ 通關完整指導</h2>
+                  <p class="text-xs sm:text-sm text-stone-600 mt-1">一篇睇清 K-ETA、紙本／電子入境卡逐欄範本、SeS 自動通關登記位置、Q-CODE 同海關紅線。</p>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                  ${tabBtn("compare", "⚖️ 澳·台對比")}
+                  ${tabBtn("macao", "🇲🇴 澳門護照")}
+                  ${tabBtn("taiwan", "🇹🇼 台灣護照")}
+                </div>
+              </div>
+
+              <!-- Breaking Maintenance Alert (Dec 14, 2026 - Jan 6, 2027) -->
+              <div class="rounded-2xl bg-gradient-to-r from-rose-50 via-amber-50 to-orange-50 border border-rose-200/90 p-3.5 sm:p-4 text-xs sm:text-[13px] text-rose-950 space-y-1.5">
+                <div class="flex items-center gap-2 font-extrabold text-rose-800">
+                  <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px]">🚨 即時快訊</span>
+                  <span>電子入境卡官網（e-Arrival Card）系統維護：2026/12/14 22:30 – 2027/1/6</span>
+                </div>
+                <p class="leading-relaxed text-rose-950/90">
+                  韓國電子入境卡網站（<code>www.e-arrivalcard.go.kr</code>）目前暫停服務進行系統維護至 <strong>2027 年 1 月 6 日</strong>。呢段期間飛韓國，如果<strong>冇有效 K-ETA</strong> 同<strong>未登記過 SeS 自動通關</strong>，請喺<strong>飛機上向空服員攞「紙本入境卡」填寫</strong>（或落機後喺入境審查櫃檯前填寫區攞紙本填）。記得帶枝筆＋準備好酒店英文／韓文地址！
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Comparison Table / Passport Summary -->
+          ${summaryTableHtml}
+
+          <!-- Interactive Checklist + Offline Arrival Card Cheat-Sheet Memo -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Pre-departure Interactive Checklist -->
+            <section class="seoul-card rounded-[24px] overflow-hidden flex flex-col">
+              <div class="h-1 w-full bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400"></div>
+              <div class="p-4 sm:p-5 space-y-3 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 class="text-base font-extrabold text-zinc-900">✅ 出發前入境準備清單</h3>
+                    <p class="text-[11px] text-stone-500 mt-0.5">打勾會自動儲存同雲端同步，出發前逐項核對</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-extrabold tnum ${doneCnt === ENTRY_CHECKLIST_ITEMS.length ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-800 border border-emerald-200"}">${doneCnt} / ${ENTRY_CHECKLIST_ITEMS.length}</span>
+                </div>
+                <ul class="space-y-2">
+                  ${ENTRY_CHECKLIST_ITEMS.map(it => {
+                    const checked = !!checks[it.id];
+                    return `
+                      <li class="rounded-2xl border px-3 py-2.5 transition ${checked ? "bg-emerald-50/70 border-emerald-200" : "bg-white border-stone-200/80 hover:border-teal-300"}">
+                        <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                          <input type="checkbox" data-entry-check="${it.id}" ${checked ? "checked" : ""} class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 shrink-0" />
+                          <div class="min-w-0">
+                            <div class="text-xs sm:text-[13px] font-bold ${checked ? "line-through text-stone-400" : "text-zinc-900"}">${it.title}</div>
+                            <div class="text-[11px] text-stone-500 mt-0.5 leading-relaxed">${it.sub}</div>
+                          </div>
+                        </label>
+                      </li>
+                    `;
+                  }).join("")}
+                </ul>
+              </div>
+            </section>
+
+            <!-- Offline Arrival Card Copy Memo -->
+            <section class="seoul-card rounded-[24px] overflow-hidden flex flex-col">
+              <div class="h-1 w-full bg-gradient-to-r from-amber-400 via-rose-400 to-pink-400"></div>
+              <div class="p-4 sm:p-5 space-y-3 flex-1">
+                <div>
+                  <h3 class="text-base font-extrabold text-zinc-900">💾 我的入境卡隨身小抄（飛機上照抄用）</h3>
+                  <p class="text-[11px] text-stone-500 mt-0.5">出發前先填好酒店地址同航班，喺飛機無網絡都可以開呢頁照抄或一鍵複製！</p>
+                </div>
+                <div class="space-y-2.5">
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <label class="text-xs font-bold text-stone-700">護照英文姓名（Family / Given Name）</label>
+                      ${memo.fullName ? `<button type="button" data-copy-text="${escapeHtml(memo.fullName)}" data-copy-label="英文姓名" class="text-[11px] font-bold text-teal-700 hover:underline">複製</button>` : ""}
+                    </div>
+                    <input type="text" data-entry-memo="fullName" value="${escapeHtml(memo.fullName)}" placeholder="例如：CHAN TAI MAN" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-[#FAF9F6] focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/30" />
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <label class="text-xs font-bold text-stone-700">去程航班編號（Flight No.）</label>
+                      ${memo.flightNo ? `<button type="button" data-copy-text="${escapeHtml(memo.flightNo)}" data-copy-label="航班編號" class="text-[11px] font-bold text-teal-700 hover:underline">複製</button>` : ""}
+                    </div>
+                    <input type="text" data-entry-memo="flightNo" value="${escapeHtml(memo.flightNo)}" placeholder="例如：NX826 / CX410 / BR160" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-[#FAF9F6] focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/30" />
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <label class="text-xs font-bold text-stone-700">韓國住宿地址 ＆ 郵遞區號（英文或韓文）</label>
+                      ${memo.hotelAddr ? `<button type="button" data-copy-text="${escapeHtml(memo.hotelAddr)}" data-copy-label="酒店地址" class="text-[11px] font-bold text-teal-700 hover:underline">複製</button>` : ""}
+                    </div>
+                    <textarea rows="2" data-entry-memo="hotelAddr" placeholder="例如：L7 Myeongdong, 137 Toegye-ro, Jung-gu, Seoul (04537)" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-[#FAF9F6] focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/30">${escapeHtml(memo.hotelAddr)}</textarea>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <label class="text-xs font-bold text-stone-700">韓國酒店電話（Tel in Korea）</label>
+                      ${memo.hotelPhone ? `<button type="button" data-copy-text="${escapeHtml(memo.hotelPhone)}" data-copy-label="酒店電話" class="text-[11px] font-bold text-teal-700 hover:underline">複製</button>` : ""}
+                    </div>
+                    <input type="text" data-entry-memo="hotelPhone" value="${escapeHtml(memo.hotelPhone)}" placeholder="例如：+82-2-6310-1000" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-[#FAF9F6] focus:bg-white text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-400/30" />
+                  </div>
+                </div>
+                <div class="rounded-xl bg-amber-50/80 border border-amber-200/70 px-3 py-2 text-[11px] text-amber-900">
+                  💡 輸入完會自動即時保存（連雲端同步），落機前開呢頁就可以直接填入境卡或畀的士司機睇。
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Deep-Dive Section 1: K-ETA -->
+          <section class="seoul-card rounded-[24px] overflow-hidden">
+            <div class="h-1.5 w-full bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+            <div class="p-4 sm:p-5 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900">1 · K-ETA 韓國電子旅行許可</span>
+                  <h3 class="text-base sm:text-lg font-extrabold text-zinc-900 mt-1">澳門 ＆ 台灣護照均暫時豁免至 2027 年 12 月 31 日（唔使一定要申請！）</h3>
+                </div>
+                <a href="https://www.k-eta.go.kr" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition">前往 K-ETA 官網 ↗</a>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-[13px]">
+                <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200/80 p-3.5 space-y-1">
+                  <div class="font-extrabold text-emerald-950">✅ 豁免期間可以直接飛</div>
+                  <p class="text-stone-700 leading-relaxed">韓國法務部已於 2026/11/23 宣布延長 22 個國家／地區（包括澳門、台灣、香港、日本等）嘅 K-ETA 臨時豁免至 <strong>2027/12/31</strong>，免簽 90 日不變。</p>
+                </div>
+                <div class="rounded-2xl bg-[#FAF9F6] border border-stone-200/80 p-3.5 space-y-1">
+                  <div class="font-extrabold text-zinc-900">🤔 邊啲人值得自願申請？</div>
+                  <p class="text-stone-700 leading-relaxed">自願申請費 <strong>₩10,000（約 60 MOP）</strong>，有效期 <strong>3 年</strong>（換新護照須重辦）。最大好處係<strong>每次入境都免填紙本／電子入境卡</strong>（特別適合常去韓國或唔想幫長輩次次填表，亦唔受 e-Arrival 維護影響）。</p>
+                </div>
+                <div class="rounded-2xl bg-rose-50/70 border border-rose-200/80 p-3.5 space-y-1">
+                  <div class="font-extrabold text-rose-900">⚠️ 防伏提醒（認準官網）</div>
+                  <p class="text-stone-700 leading-relaxed">一定要認準政府官網 <code>k-eta.go.kr</code>（正價只收 ₩10,000 + 微量刷卡手續費），千祈唔好誤入 Google 廣告嘅代辦網站（會收幾百蚊美金！）。如申請建議出發前至少 72 小時提交。</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Deep-Dive Section 2: Arrival Card (Paper & e-Arrival Card) -->
+          <section class="seoul-card rounded-[24px] overflow-hidden">
+            <div class="h-1.5 w-full bg-gradient-to-r from-sky-500 to-indigo-500"></div>
+            <div class="p-4 sm:p-5 space-y-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-900">2 · 入境卡逐欄填寫範本（紙本卡 ＆ 電子 e-Arrival Card）</span>
+                  <h3 class="text-base sm:text-lg font-extrabold text-zinc-900 mt-1">無 K-ETA ＆ 未辦 SeS 嘅旅客每趟必填（全免費！）</h3>
+                </div>
+                <a href="https://www.e-arrivalcard.go.kr" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-2xs transition">電子入境卡官網 ↗</a>
+              </div>
+              <div class="rounded-2xl bg-sky-50/80 border border-sky-200/80 p-3.5 text-xs sm:text-[13px] text-sky-950 leading-relaxed">
+                <strong>幾時填？</strong> <strong>2026/12/14 – 2027/1/6 維護期間</strong>：直接在機上或機場填<strong>紙本入境卡</strong>。<strong>平日（系統恢復後）</strong>：於抵達韓國前 <strong>72 小時內（3 天內）</strong>免費上 <code>www.e-arrivalcard.go.kr</code> 填寫（支援中文介面、可一次幫同行家人申報，提交後存底 PDF／截圖備查即可，唔使列印）。<strong>已持有效 K-ETA 或已辦妥 SeS 自動通關者免填！</strong>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                ${arrivalFields.map((f, i) => `
+                  <div class="rounded-2xl border border-stone-200/80 bg-white p-3 flex items-start gap-2.5">
+                    <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 tnum">${i + 1}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold text-zinc-900">${f.zh} <span class="text-[11px] font-semibold text-stone-400">(${f.en})</span></div>
+                      <p class="text-xs text-stone-600 mt-0.5 leading-relaxed">${f.ex}</p>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </section>
+
+          <!-- Deep-Dive Section 3: SES (Smart Entry Service) -->
+          <section class="seoul-card rounded-[24px] overflow-hidden">
+            <div class="h-1.5 w-full bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500"></div>
+            <div class="p-4 sm:p-5 space-y-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-900">3 · SeS 韓國自動通關（Smart Entry Service）</span>
+                  <h3 class="text-base sm:text-lg font-extrabold text-zinc-900 mt-1">澳門 ＆ 台灣護照都可免費即場登記！以後 30 秒自助過關＋免填入境卡</h3>
+                </div>
+                <span class="shrink-0 px-3 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-200 text-xs font-bold">完全免費 · 唔使事前預約</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-[13px]">
+                <div class="rounded-2xl bg-purple-50/70 border border-purple-200/80 p-3.5 space-y-1.5">
+                  <div class="font-extrabold text-purple-950">🎯 申請資格（澳門 ＆ 台灣一樣！）</div>
+                  <ul class="space-y-1 text-stone-700 list-disc pl-4">
+                    <li>持有效<strong>澳門特區晶片護照</strong> 或 <strong>台灣晶片護照</strong></li>
+                    <li>年滿 <strong>17 歲</strong>（須本人親自辦理）</li>
+                    <li>在韓國無不良出入境紀錄</li>
+                    <li><strong>有效期</strong>：一直有效直到你呢本護照過期／換新護照！</li>
+                  </ul>
+                </div>
+                <div class="rounded-2xl bg-[#FAF9F6] border border-stone-200/80 p-3.5 space-y-1.5">
+                  <div class="font-extrabold text-zinc-900">⚡ 現場登記 4 步驟（約 3–5 分鐘搞掂）</div>
+                  <ol class="space-y-1 text-stone-700 list-decimal pl-4">
+                    <li>帶護照行去下方指定 SeS 登記櫃位（入境前／離境前都得）</li>
+                    <li>交護照畀職員核對資料</li>
+                    <li>按指示掃描雙手食指指紋 ＋ 影正面人臉相</li>
+                    <li>職員喺護照背面貼上 <strong>SeS 貼紙</strong> → <strong>即刻生效</strong>，當場就用得自動閘機！</li>
+                  </ol>
+                </div>
+              </div>
+
+              <!-- Incheon Airport SES Locations Table -->
+              <div class="overflow-x-auto rounded-2xl border border-purple-200/70">
+                <table class="w-full text-left border-collapse text-xs sm:text-[13px] min-w-[540px]">
+                  <thead>
+                    <tr class="bg-purple-50/90 text-purple-950 border-b border-purple-200/80">
+                      <th class="py-2.5 px-3.5 font-extrabold">辦理時機</th>
+                      <th class="py-2.5 px-3.5 font-extrabold">機場 ／ 位置</th>
+                      <th class="py-2.5 px-3.5 font-extrabold">開放時間（韓國時間）</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-stone-100 bg-white text-stone-700">
+                    <tr>
+                      <td class="py-2.5 px-3.5 font-bold text-purple-800">入境即辦（最推薦）</td>
+                      <td class="py-2.5 px-3.5"><strong>仁川機場 T1</strong> · 入境審查大堂 <strong>A 區 ＆ F 區</strong></td>
+                      <td class="py-2.5 px-3.5 font-mono">每日 07:00 – 22:00</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3.5 font-bold text-purple-800">入境即辦（紅眼機 OK）</td>
+                      <td class="py-2.5 px-3.5"><strong>仁川機場 T2</strong> · 入境審查大堂 <strong>A 區 / B 區</strong></td>
+                      <td class="py-2.5 px-3.5 font-mono">A 區 24 小時（實際視現場人力）｜B 區 05:00 – 20:00</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3.5 font-bold text-indigo-800">離境前 ／ 旅途中補辦</td>
+                      <td class="py-2.5 px-3.5"><strong>仁川機場 T1</strong> · 3 樓出境大堂 <strong>H 櫃檯對面</strong>（法務部出入境服務中心）</td>
+                      <td class="py-2.5 px-3.5 font-mono">每日 07:00 – 18:00</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3.5 font-bold text-indigo-800">離境前 ／ 旅途中補辦</td>
+                      <td class="py-2.5 px-3.5"><strong>仁川機場 T2</strong> · 2 樓 <strong>F 區附近</strong>（法務部出入境服務中心）</td>
+                      <td class="py-2.5 px-3.5 font-mono">每日 07:00 – 18:00</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3.5 font-bold text-stone-600">其他機場</td>
+                      <td class="py-2.5 px-3.5"><strong>濟州機場</strong> · 3 樓貴賓室旁（登記後全韓主要機場自動閘機通用）</td>
+                      <td class="py-2.5 px-3.5 font-mono">平日 09:00 – 18:00（週末及公眾假期休息）</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-[11px] text-stone-500 leading-relaxed">
+                📌 <strong>小貼士：</strong>使用 SeS 自動閘機過關唔會喺護照蓋入境印章（會由閘機列印一張入境確認紙條，建議收好備用）。首次辦完之後，下一次飛韓國就唔使再填入境卡，直接掃護照＋按指紋 30 秒通關！
+              </p>
+            </div>
+          </section>
+
+          <!-- Deep-Dive Section 4: Airport Flow + Customs + Q-CODE + Smart Pass -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- 5-Step Arrival Flow & Smart Pass -->
+            <section class="seoul-card rounded-[24px] overflow-hidden">
+              <div class="h-1 w-full bg-gradient-to-r from-cyan-400 to-blue-400"></div>
+              <div class="p-4 sm:p-5 space-y-3.5">
+                <h3 class="text-base font-extrabold text-zinc-900">✈️ 落地仁川機場 5 步入境動線</h3>
+                <ol class="space-y-2 text-xs sm:text-[13px] text-stone-700">
+                  <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span><span><strong>落機跟「Arrivals / 입국심사」行</strong>（若停靠 T1 衛星航廈 Concourse，先搭免費接駁列車去主航廈）</span></li>
+                  <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span><span><strong>檢疫通道（Q-CODE）</strong>：直飛無症狀直接行過；如有經廣東省轉機或重點檢疫區，出示 Q-CODE 或紙本健康表</span></li>
+                  <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span><span><strong>入境審查</strong>：外國人櫃檯交護照＋入境卡（或先去 T1 A/F、T2 A/B 辦 SeS／已辦好直接行自動閘機）</span></li>
+                  <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">4</span><span><strong>領取寄艙行李</strong>（落 1 樓按航班螢幕顯示嘅轉盤號碼拎行李）</span></li>
+                  <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">5</span><span><strong>海關通關</strong>：無需申報物品直接行<strong>綠色無申報通道</strong>出關，正式開始買買買！</span></li>
+                </ol>
+                <div class="rounded-2xl bg-cyan-50/80 border border-cyan-200/80 p-3 text-xs text-cyan-950 space-y-1">
+                  <div class="font-extrabold">📲 回程加分：ICN Smart Pass（唔同於 SeS！）</div>
+                  <p class="leading-relaxed"><strong>Smart Pass</strong> 係仁川機場出境專用刷臉 App（iOS/Android 搜「ICN SMARTPASS」），掃護照＋登錄人臉＋登記登機證後，出境排安檢入口可以直接行<strong>橙色專用快速道</strong>，過完安檢再行 SeS 出境閘機！</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Customs & Red Lines + Official Links -->
+            <section class="seoul-card rounded-[24px] overflow-hidden">
+              <div class="h-1 w-full bg-gradient-to-r from-rose-400 to-amber-400"></div>
+              <div class="p-4 sm:p-5 space-y-3.5">
+                <h3 class="text-base font-extrabold text-zinc-900">🛃 海關免稅額 ＆ 嚴禁攜帶紅線</h3>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="rounded-xl bg-[#FAF9F6] border border-stone-200/80 p-2.5"><div class="text-stone-400 font-bold">一般物品免稅額</div><div class="font-extrabold text-zinc-900 mt-0.5">每人 US$800</div></div>
+                  <div class="rounded-xl bg-[#FAF9F6] border border-stone-200/80 p-2.5"><div class="text-stone-400 font-bold">酒類免稅額</div><div class="font-extrabold text-zinc-900 mt-0.5">2 公升且 ≤ US$400</div></div>
+                  <div class="rounded-xl bg-[#FAF9F6] border border-stone-200/80 p-2.5"><div class="text-stone-400 font-bold">香煙 ／ 香水</div><div class="font-extrabold text-zinc-900 mt-0.5">200 支 ／ 100ml</div></div>
+                  <div class="rounded-xl bg-[#FAF9F6] border border-stone-200/80 p-2.5"><div class="text-stone-400 font-bold">外幣現金申報</div><div class="font-extrabold text-zinc-900 mt-0.5">超過 US$10,000 須報</div></div>
+                </div>
+                <div class="rounded-2xl bg-rose-50/85 border border-rose-200 p-3 text-xs text-rose-950 space-y-1">
+                  <div class="font-extrabold text-rose-800">🚫 千祈唔好帶入境（查到重罰！）</div>
+                  <ul class="list-disc pl-4 space-y-0.5 leading-relaxed">
+                    <li><strong>任何肉類及肉製品</strong>（肉乾、肉鬆、香腸、火腿、含肉塊泡麵、飛機餐肉類 — 違者最高罰款 ₩500 萬至 ₩1,000 萬！）</li>
+                    <li><strong>新鮮水果、蔬菜、植物種子</strong></li>
+                    <li><strong>含 Allylisopropylacetylurea 成分止痛藥</strong>（例如日本 <strong>EVE</strong> 止痛藥已被韓國海關列為管制藥物，切勿帶入境！）</li>
+                  </ul>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap pt-1">
+                  <a href="https://www.k-eta.go.kr" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">K-ETA 官網 ↗</a>
+                  <a href="https://www.e-arrivalcard.go.kr" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition">電子入境卡官網 ↗</a>
+                  <a href="https://qcode.kdca.go.kr" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">Q-CODE 官網 ↗</a>
+                  <a href="https://www.airport.kr/ap_ch/1611/subview.do" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition">仁川 Smart Pass ↗</a>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
     function renderItems() {
       const grid = document.getElementById("itemsGrid");
       const filterSection = document.getElementById("filterSection");
@@ -5496,6 +5962,11 @@
 
       if (state.activeStore === "brandCompare") {
         renderBrandCompareView();
+        return;
+      }
+
+      if (state.activeStore === "entryGuide") {
+        renderEntryGuideView();
         return;
       }
 
@@ -8397,10 +8868,53 @@ ${sourceText}`;
           openStaffModalForGuideItem(guideStaffBtn.getAttribute("data-show-guide-staff"));
           return;
         }
+
+        const entryPassBtn = e.target.closest("[data-entry-passport]");
+        if (entryPassBtn) {
+          state.entryPassport = entryPassBtn.getAttribute("data-entry-passport") || "compare";
+          renderItems();
+          return;
+        }
       });
 
-      // Checkbox change delegation (bought, cat visited, store buy-list)
+      // Entry guide offline memo auto-save (debounced so typing never loses focus)
+      let entryMemoSaveTimer = null;
+      document.body.addEventListener("input", (e) => {
+        const memoEl = e.target.closest("[data-entry-memo]");
+        if (!memoEl) return;
+        const field = memoEl.getAttribute("data-entry-memo");
+        if (!state.entryMemo || typeof state.entryMemo !== "object") {
+          state.entryMemo = { hotelAddr: "", hotelPhone: "", flightNo: "", fullName: "" };
+        }
+        state.entryMemo[field] = memoEl.value;
+        clearTimeout(entryMemoSaveTimer);
+        entryMemoSaveTimer = setTimeout(() => {
+          saveState();
+        }, 400);
+      });
+
+      // Checkbox change delegation (bought, cat visited, store buy-list, entry checklist)
       document.body.addEventListener("change", (e) => {
+        const entryChk = e.target.closest("[data-entry-check]");
+        if (entryChk) {
+          const id = entryChk.getAttribute("data-entry-check");
+          if (!state.entryChecks || typeof state.entryChecks !== "object") state.entryChecks = {};
+          state.entryChecks[id] = entryChk.checked;
+          saveState();
+          renderItems();
+          return;
+        }
+        const memoEl = e.target.closest("[data-entry-memo]");
+        if (memoEl) {
+          const field = memoEl.getAttribute("data-entry-memo");
+          if (!state.entryMemo || typeof state.entryMemo !== "object") {
+            state.entryMemo = { hotelAddr: "", hotelPhone: "", flightNo: "", fullName: "" };
+          }
+          state.entryMemo[field] = memoEl.value;
+          saveState();
+          renderItems();
+          return;
+        }
         const boughtChk = e.target.closest("[data-toggle-bought]");
         if (boughtChk) {
           const id = boughtChk.getAttribute("data-toggle-bought");
