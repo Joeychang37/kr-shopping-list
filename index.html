@@ -5498,12 +5498,13 @@
 
     const ENTRY_CHECKLIST_ITEMS = [
       { id: "ec-passport", title: "檢查護照有效期（建議 6 個月以上）＋ 晶片無破損", sub: "澳門特區護照／台灣護照均享 90 日免簽；辦 SeS 必須係晶片護照" },
-      { id: "ec-hotel", title: "記低首晚酒店「英文／韓文地址、郵遞區號、電話」", sub: "填紙本入境卡或電子入境卡（e-Arrival Card）必填，可存喺右邊小抄離線照抄" },
-      { id: "ec-pen", title: "隨身袋放一枝原子筆（12/14 – 1/6 必備！）", sub: "電子入境卡維護期間須喺飛機上或機場填紙本入境卡，自備筆唔使排隊借" },
-      { id: "ec-keta", title: "確認 K-ETA 狀態（2027/12/31 前免申請）", sub: "澳、台護照均豁免；若曾自願申請且仍在 3 年有效期內，則免填紙本／電子入境卡" },
-      { id: "ec-arrival", title: "準備入境卡（12/14–1/6 填紙本｜平日 72 小時內網上填）", sub: "已辦 SeS 或持有有效 K-ETA 可免填；否則落機前必須填妥" },
-      { id: "ec-qcode", title: "確認是否需要 Q-CODE（澳門經廣東／珠海／深圳轉機必睇！）", sub: "澳／台直飛一般免填；若出發前停留或經廣東省機場轉機，須填 Q-CODE 或紙本健康表" },
-      { id: "ec-smartpass", title: "下載 ICN Smart Pass App 預先刷臉（仁川出境慳時間）", sub: "離境入安檢行專用快速通道，配合 SeS 自動通關出境超快" },
+      { id: "ec-mainland", title: "帶妥內地通行證件（澳門帶回鄉證 ／ 台灣帶台胞證）", sub: "12/19 南京過夜轉機 12 小時且「行李不可直達」，須入境中國內地拎行李、12/20 朝早重新託運" },
+      { id: "ec-qcode", title: "出發前免費填好 Q-CODE 並截圖 QR Code（江蘇南京轉機必填！）", sub: "江蘇省屬韓國 2026 Q4 重點檢疫管理地區！抵達日填 2026-12-20、航班 MU579、停留／過境選中國江蘇省" },
+      { id: "ec-hotel", title: "記低首晚酒店「英文／韓文地址、郵遞區號、電話」", sub: "填紙本入境卡（及 Q-CODE）必填，可預先存喺右邊小抄離線照抄" },
+      { id: "ec-pen", title: "隨身袋放一枝原子筆（MU579 機上寫紙本入境卡必備！）", sub: "12/14 – 1/6 電子入境卡官網維護期間須填紙本，自備筆落機即走" },
+      { id: "ec-arrival", title: "MU579 機上填「紙本入境卡」（航班填 MU579、出發地 NANJING）", sub: "澳門寫 MACAO、台灣寫 TAIWAN；已持有效 K-ETA 或已辦 SeS 可免填" },
+      { id: "ec-keta", title: "確認 K-ETA 狀態（2027/12/31 前免申請）", sub: "澳、台護照均豁免；若曾自願申請且仍在 3 年有效期內，則免填紙本入境卡" },
+      { id: "ec-smartpass", title: "下載 ICN Smart Pass App 預先刷臉（回程仁川出境慳時間）", sub: "離境入安檢行專用快速通道，配合仁川 T1 辦好嘅 SeS 自動通關出境超快" },
       { id: "ec-customs", title: "核對行李無肉製品、鮮果及含禁止成分止痛藥（如日本 EVE）", sub: "攜肉類入境罰款極重（最高 ₩1,000 萬）；一般物品免稅額 US$800" }
     ];
 
@@ -5522,7 +5523,7 @@
 
       const mode = state.entryPassport || "compare";
       const modeLabel = mode === "macao" ? "澳門特區護照專屬指南" : (mode === "taiwan" ? "台灣護照專屬指南" : "澳門護照 vs 台灣護照 完整入境指南");
-      resultsMeta.innerHTML = `顯示 <strong>${modeLabel}</strong> <span class="ml-1.5 text-xs text-stone-400">· 2026/12 最新核對（K-ETA · 入境卡 · SeS · Q-CODE · 海關）</span>`;
+      resultsMeta.innerHTML = `顯示 <strong>${modeLabel}</strong> <span class="ml-1.5 text-xs text-stone-400">· 2026/12 最新核對（含南京轉機 Q-CODE · MU579 · 仁川 T1 SeS）</span>`;
 
       const checks = state.entryChecks || {};
       const doneCnt = ENTRY_CHECKLIST_ITEMS.filter(it => !!checks[it.id]).length;
@@ -5550,18 +5551,23 @@
         },
         {
           item: "入境卡（紙本／電子 e-Arrival）",
-          mo: "⚠️ 需要填寫（持有效 K-ETA 或已辦 SeS 可免）。2026/12/14–2027/1/6 維護期填紙本；平日抵達前 72 小時內上網免費填",
-          tw: "⚠️ 需要填寫（持有效 K-ETA 或已辦 SeS 可免）。2026/12/14–2027/1/6 維護期填紙本；平日抵達前 72 小時內上網免費填"
+          mo: "⚠️ 需要填寫（持有效 K-ETA 或已辦 SeS 可免）。2026/12/14–2027/1/6 維護期填紙本（今次 MU579 機上填）；平日抵達前 72 小時內上網免費填",
+          tw: "⚠️ 需要填寫（持有效 K-ETA 或已辦 SeS 可免）。2026/12/14–2027/1/6 維護期填紙本（今次 MU579 機上填）；平日抵達前 72 小時內上網免費填"
         },
         {
           item: "SeS 自動通關（Smart Entry Service）",
-          mo: "✅ 符合資格！年滿 17 歲持澳門特區晶片護照，可於仁川機場入境或離境前免費即場登記，有效期跟護照",
-          tw: "✅ 符合資格！年滿 17 歲持台灣晶片護照，可於仁川機場入境或離境前免費即場登記，有效期跟護照"
+          mo: "✅ 符合資格！年滿 17 歲持澳門特區晶片護照，可於仁川 T1 入境 A/F 區（07:00–22:00）免費即場登記，有效期跟護照",
+          tw: "✅ 符合資格！年滿 17 歲持台灣晶片護照，可於仁川 T1 入境 A/F 區（07:00–22:00）免費即場登記，有效期跟護照"
         },
         {
           item: "Q-CODE 檢疫申報",
-          mo: "澳門直飛／香港轉機一般免填；⚠️ 但若出發前曾停留或經廣東省（珠海／廣州／深圳機場）轉機，因屬重點檢疫區須填 Q-CODE 或紙本健康表",
-          tw: "✅ 台灣直飛一般免填（僅 21 日內曾停留韓國指定重點檢疫地區，或有發燒／呼吸道症狀時須申報）"
+          mo: "🚨 今次經南京（江蘇省）轉機必填 Q-CODE（或紙本健康表）！江蘇同廣東均屬韓國 2026 Q4 重點檢疫管理地區；若日後直飛則免填",
+          tw: "🚨 今次經南京（江蘇省）轉機必填 Q-CODE（或紙本健康表）！江蘇屬韓國 2026 Q4 重點檢疫管理地區；若日後台灣直飛則免填"
+        },
+        {
+          item: "南京轉機必備證件",
+          mo: "⚠️ 必帶有效「回鄉證」（因南京轉機 12 小時且行李不可直達，須入境中國拎行李再託運）",
+          tw: "⚠️ 必帶有效「台胞證」（因南京轉機 12 小時且行李不可直達，須入境中國拎行李再託運）"
         },
         {
           item: "海關申報單",
@@ -5582,7 +5588,7 @@
             <div class="p-4 sm:p-5 space-y-3">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <h3 class="text-base sm:text-lg font-extrabold text-zinc-900">📋 澳門特區護照 vs 台灣護照 · 一眼對比速查表</h3>
-                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200/80">兩本護照免簽、K-ETA 同 SeS 資格基本一致，最大分別喺轉機 Q-CODE</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200/80">兩本護照免簽、K-ETA 同 SeS 資格一致 · 今次經南京轉機兩位都必填 Q-CODE</span>
               </div>
               <div class="overflow-x-auto rounded-2xl border border-stone-200/80">
                 <table class="w-full text-left border-collapse text-xs sm:text-[13px] min-w-[620px]">
@@ -5617,11 +5623,11 @@
               </div>
               ${mode === "macao" ? `
                 <div class="rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs sm:text-[13px] text-amber-950 leading-relaxed">
-                  <strong>🇲🇴 澳門旅客特別提醒：</strong>如果由澳門機場（MFM）直飛或經香港機場（HKG）飛韓國，一般<strong>唔需要</strong>填 Q-CODE；但如果你係經<strong>珠海／廣州／深圳機場</strong>出發或出發前去過廣東省，因廣東省屬韓國 2026 Q4 禽流感重點檢疫區，記得提前免費填 <strong>Q-CODE</strong> 或喺機上填紙本健康申報表！國籍欄位請填 <strong>MACAO</strong>。
+                  <strong>🇲🇴 澳門旅客特別提醒：</strong>今次行程經<strong>南京（江蘇省）</strong>過夜轉機且行李唔直掛，請務必帶妥有效<strong>回鄉證</strong>，並提前免費填好 <strong>Q-CODE</strong>（江蘇省屬韓國重點檢疫管理地區）！入境卡國籍請填 <strong>MACAO</strong>、航班填 <strong>MU579</strong>、出發地填 <strong>NANJING</strong>。
                 </div>
               ` : `
                 <div class="rounded-2xl bg-sky-50 border border-sky-200 px-3.5 py-2.5 text-xs sm:text-[13px] text-sky-950 leading-relaxed">
-                  <strong>🇹🇼 台灣旅客特別提醒：</strong>台灣直飛韓國無須填 Q-CODE，國籍欄位請填 <strong>TAIWAN</strong>；另外台灣與韓國互惠自動通關（SeS），只要年滿 17 歲持晶片護照就可以喺仁川機場入境時即場免費辦好，出境台灣與入境韓國都可以用自動通關！
+                  <strong>🇹🇼 台灣旅客特別提醒：</strong>今次行程經<strong>南京（江蘇省）</strong>過夜轉機且行李唔直掛，請務必帶妥有效<strong>台胞證</strong>，並提前免費填好 <strong>Q-CODE</strong>（江蘇省屬韓國重點檢疫管理地區）！入境卡國籍請填 <strong>TAIWAN</strong>、航班填 <strong>MU579</strong>、出發地填 <strong>NANJING</strong>；11:15 落機仁川 T1 剛好可順便免費辦 SeS 自動通關！
                 </div>
               `}
               <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -5643,7 +5649,7 @@
         { en: "Passport Number", zh: "護照號碼", ex: "照護照資料頁右上角號碼填寫（留意英文字母同數字 0/O）" },
         { en: "Address in Korea & Tel", zh: "韓國住宿地址 ＆ 電話", ex: "填首晚酒店／民宿英文或韓文地址＋5 位數郵遞區號＋電話（例：Myeongdong L7 Hotel, 137 Toegye-ro, Jung-gu, Seoul）" },
         { en: "Purpose of Visit", zh: "入境目的", ex: "勾選 Tour（觀光／旅遊）" },
-        { en: "Flight No. / Departure City", zh: "航班編號 / 出發城市", ex: "例：NX826（澳門）／ CX410（香港）／ BR160（台北）" },
+        { en: "Flight No. / Departure City", zh: "航班編號 / 出發城市", ex: "今次去程填：MU579 ／ NANJING（填飛入韓國嗰班機，唔係 MU2788！）" },
         { en: "Occupation & Signature", zh: "職業 ＆ 簽名", ex: "例：Office Worker / Student / Freelancer；紙本卡最後記得簽名（中英皆可）" }
       ];
 
@@ -5661,7 +5667,7 @@
                     <span>澳門特區護照 ＆ 台灣護照適用</span>
                   </div>
                   <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-900 tracking-tight">韓國入境要填嘅嘢 ＆ 通關完整指導</h2>
-                  <p class="text-xs sm:text-sm text-stone-600 mt-1">一篇睇清 K-ETA、紙本／電子入境卡逐欄範本、SeS 自動通關登記位置、Q-CODE 同海關紅線。</p>
+                  <p class="text-xs sm:text-sm text-stone-600 mt-1">一篇睇清今次南京轉機必做 Q-CODE、K-ETA、紙本／電子入境卡逐欄範本、SeS 自動通關登記位置同海關紅線。</p>
                 </div>
                 <div class="flex items-center gap-1.5 flex-wrap shrink-0">
                   ${tabBtn("compare", "⚖️ 澳·台對比")}
@@ -5679,6 +5685,55 @@
                 <p class="leading-relaxed text-rose-950/90">
                   韓國電子入境卡網站（<code>www.e-arrivalcard.go.kr</code>）目前暫停服務進行系統維護至 <strong>2027 年 1 月 6 日</strong>。呢段期間飛韓國，如果<strong>冇有效 K-ETA</strong> 同<strong>未登記過 SeS 自動通關</strong>，請喺<strong>飛機上向空服員攞「紙本入境卡」填寫</strong>（或落機後喺入境審查櫃檯前填寫區攞紙本填）。記得帶枝筆＋準備好酒店英文／韓文地址！
                 </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Personalized Flight & Nanjing Transit Guide (Privacy-safe: no names/PNR/ticket numbers) -->
+          <section class="seoul-card rounded-[24px] overflow-hidden">
+            <div class="h-1.5 w-full bg-gradient-to-r from-rose-500 via-amber-500 to-sky-500"></div>
+            <div class="p-4 sm:p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">✈️ 本次行程專屬提醒 · 12/19 – 12/20</span>
+                  <h3 class="text-base sm:text-lg font-extrabold text-zinc-900 mt-1">香港 T1 → 南京祿口 T2（過夜轉機）→ 仁川 T1 通關重點</h3>
+                </div>
+                <a href="https://qcode.kdca.go.kr" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-2xs transition">立即免費填 Q-CODE ↗</a>
+              </div>
+
+              <!-- Flight Timeline -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                <div class="rounded-2xl bg-[#FAF9F6] border border-stone-200/80 p-3.5 space-y-1">
+                  <div class="font-extrabold text-zinc-900">① 12/19 香港 → 南京（MU2788）</div>
+                  <div class="text-stone-600 font-mono">17:30 香港 T1 → 20:10 南京祿口 T2</div>
+                  <p class="text-[11px] text-stone-500 leading-relaxed">中國東方航空。抵達南京 T2 後須入境中國內地提取行李。</p>
+                </div>
+                <div class="rounded-2xl bg-amber-50/90 border border-amber-200 p-3.5 space-y-1">
+                  <div class="font-extrabold text-amber-950">② 南京過夜轉機 12h 05m · ⚠️ 行李不可直達</div>
+                  <div class="text-amber-900 font-bold">澳門帶「回鄉證」｜台灣帶「台胞證」</div>
+                  <p class="text-[11px] text-amber-900/90 leading-relaxed">須先領取寄艙行李過夜，12/20 朝早建議 <strong>05:15–05:45</strong> 返到南京 T2 重新託運同辦理出境。</p>
+                </div>
+                <div class="rounded-2xl bg-sky-50/90 border border-sky-200 p-3.5 space-y-1">
+                  <div class="font-extrabold text-sky-950">③ 12/20 南京 → 首爾仁川（MU579）</div>
+                  <div class="text-sky-900 font-mono">08:15 南京祿口 T2 → 11:15 仁川 T1</div>
+                  <p class="text-[11px] text-sky-900/90 leading-relaxed">11:15 落機剛好趕到仁川 T1 入境大堂 A/F 區（07:00–22:00）免費即場辦 SeS！</p>
+                </div>
+              </div>
+
+              <!-- 3 Critical Actions for this exact flight -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs sm:text-[13px]">
+                <div class="rounded-2xl bg-rose-50/90 border border-rose-200 p-3.5 space-y-1">
+                  <div class="font-extrabold text-rose-900">🚨 強制必做：填 Q-CODE（江蘇省轉機）</div>
+                  <p class="text-rose-950/90 leading-relaxed">南京屬<strong>中國江蘇省</strong>，名列韓國 KDCA 2026 Q4（11/9 最新版）「重點檢疫管理地區」。出發前 7 日內必須免費填 Q-CODE 並截圖 QR Code（抵達日 <code>2026-12-20</code>、航班 <code>MU579</code>、勾選中國江蘇省；未申報最高罰 ₩1,000 萬）。</p>
+                </div>
+                <div class="rounded-2xl bg-indigo-50/80 border border-indigo-200 p-3.5 space-y-1">
+                  <div class="font-extrabold text-indigo-950">📝 MU579 機上填紙本入境卡</div>
+                  <p class="text-indigo-950/90 leading-relaxed">12/20 仍在電子入境卡維護期，請喺機上向空姐攞紙本填：航班填 <strong><code>MU579</code></strong>（唔係 MU2788）、出發地填 <strong><code>NANJING</code></strong>、國籍填 <strong><code>MACAO</code> / <code>TAIWAN</code></strong>，記得隨身帶筆！</p>
+                </div>
+                <div class="rounded-2xl bg-purple-50/80 border border-purple-200 p-3.5 space-y-1">
+                  <div class="font-extrabold text-purple-950">⚡ 仁川 T1 11:15 順手辦 SeS</div>
+                  <p class="text-purple-950/90 leading-relaxed">落機先出示 <strong>Q-CODE</strong> 過檢疫 → 入境審查時行去 <strong>T1 入境大堂 A 區或 F 區</strong>免費 3–5 分鐘辦好 SeS 自動通關，回程出境同以後飛韓國都免排隊！</p>
+                </div>
               </div>
             </div>
           </section>
@@ -5724,7 +5779,7 @@
               <div class="p-4 sm:p-5 space-y-3 flex-1">
                 <div>
                   <h3 class="text-base font-extrabold text-zinc-900">💾 我的入境卡隨身小抄（飛機上照抄用）</h3>
-                  <p class="text-[11px] text-stone-500 mt-0.5">出發前先填好酒店地址同航班，喺飛機無網絡都可以開呢頁照抄或一鍵複製！</p>
+                  <p class="text-[11px] text-stone-500 mt-0.5">出發前先填好酒店地址同航班（只存喺你自己裝置／私人同步），喺飛機無網絡都可以照抄！</p>
                 </div>
                 <div class="space-y-2.5">
                   <div>
@@ -5736,10 +5791,10 @@
                   </div>
                   <div>
                     <div class="flex items-center justify-between mb-1">
-                      <label class="text-xs font-bold text-stone-700">去程航班編號（Flight No.）</label>
+                      <label class="text-xs font-bold text-stone-700">入境韓國航班編號（Flight No.）</label>
                       ${memo.flightNo ? `<button type="button" data-copy-text="${escapeHtml(memo.flightNo)}" data-copy-label="航班編號" class="text-[11px] font-bold text-teal-700 hover:underline">複製</button>` : ""}
                     </div>
-                    <input type="text" data-entry-memo="flightNo" value="${escapeHtml(memo.flightNo)}" placeholder="例如：NX826 / CX410 / BR160" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-[#FAF9F6] focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/30" />
+                    <input type="text" data-entry-memo="flightNo" value="${escapeHtml(memo.flightNo)}" placeholder="今次填：MU579（南京→仁川）" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-[#FAF9F6] focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/30" />
                   </div>
                   <div>
                     <div class="flex items-center justify-between mb-1">
@@ -5905,9 +5960,9 @@
               <div class="p-4 sm:p-5 space-y-3.5">
                 <h3 class="text-base font-extrabold text-zinc-900">✈️ 落地仁川機場 5 步入境動線</h3>
                 <ol class="space-y-2 text-xs sm:text-[13px] text-stone-700">
-                  <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span><span><strong>落機跟「Arrivals / 입국심사」行</strong>（若停靠 T1 衛星航廈 Concourse，先搭免費接駁列車去主航廈）</span></li>
-                  <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span><span><strong>檢疫通道（Q-CODE）</strong>：直飛無症狀直接行過；如有經廣東省轉機或重點檢疫區，出示 Q-CODE 或紙本健康表</span></li>
-                  <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span><span><strong>入境審查</strong>：外國人櫃檯交護照＋入境卡（或先去 T1 A/F、T2 A/B 辦 SeS／已辦好直接行自動閘機）</span></li>
+                  <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span><span><strong>落機跟「Arrivals / 입국심사」行</strong>（東方航空 MU579 停靠仁川 T1，若停在衛星航廈 Concourse，跟指示搭免費接駁列車 2 分鐘去主航廈）</span></li>
+                  <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-rose-100 text-rose-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span><span><strong>檢疫通道（Q-CODE · 今次必填！）</strong>：因經<strong>南京（江蘇省）</strong>轉機屬重點檢疫管理地區，主動出示手機 <strong>Q-CODE QR Code</strong>（或機上填好嘅黃色紙本健康狀態調查表）</span></li>
+                  <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span><span><strong>入境審查 ＆ 順手辦 SeS</strong>：11:15 落地剛好遇上 <strong>T1 入境大堂 A 區／F 區 SeS 登記櫃檯</strong>開放（07:00–22:00），可即場免費登記並即刻行自動閘機，或排外國人櫃檯交護照＋紙本入境卡</span></li>
                   <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">4</span><span><strong>領取寄艙行李</strong>（落 1 樓按航班螢幕顯示嘅轉盤號碼拎行李）</span></li>
                   <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-sky-100 text-sky-800 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">5</span><span><strong>海關通關</strong>：無需申報物品直接行<strong>綠色無申報通道</strong>出關，正式開始買買買！</span></li>
                 </ol>
